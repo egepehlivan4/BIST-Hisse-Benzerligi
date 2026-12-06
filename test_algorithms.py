@@ -1,16 +1,18 @@
 import math
+import os
 import random
 
 import pytest
 
-from max_subarray import max_subarray_brute, max_subarray_divide, max_subarray_kadane, best_trade
+from max_subarray import max_subarray_brute, max_subarray_divide, max_subarray_kadane, max_subarray_dp_table, best_trade
+from k_transactions import best_k_trades
 from sliding_window import moving_average_naive, moving_average_sliding
 from sliding_window import period_return_naive, period_return_sliding
 from inversions import count_inversions_naive, count_inversions_merge, kendall_tau, similarity_score
 from inversions import kendall_tau_naive
 from sorting import merge_sort, quick_sort, merge_sort_by_score, quick_sort_by_score
 from searching import binary_search_first, binary_search_last, find_date_range, linear_search
-from data_loader import log_returns
+from data_loader import CLEAN_DIR, load_stock, log_returns
 from main import is_valid_date
 from sanity_checks import kendall_tau_pairwise
 
@@ -231,3 +233,105 @@ def test_kendall_matches_pairwise_definition():
             x.append(random.randint(-4, 4))
             y.append(random.randint(-4, 4))
         assert math.isclose(kendall_tau(x, y), kendall_tau_pairwise(x, y), abs_tol=1e-12)
+
+
+# ---------- dinamik programlama ----------
+
+def test_dp_table_equals_brute_and_kadane():
+    random.seed(7)
+    for case in range(200):
+        arr = make_random_list(case)
+        brute = max_subarray_brute(arr)
+        kadane = max_subarray_kadane(arr)
+        dp = max_subarray_dp_table(arr)
+        # Aynı aralık (başlangıç, bitiş) ve aynı toplam
+        assert dp == kadane
+        assert dp[1] == brute[1] and dp[2] == brute[2]
+        assert math.isclose(dp[0], brute[0])
+
+
+# Test için rastgele pozitif fiyat serisi ve sıralı tarih listesi üretir.
+def make_random_prices(size):
+    prices = []
+    dates = []
+    for i in range(size):
+        prices.append(random.uniform(1, 100))
+        dates.append("d" + str(i).zfill(5))
+    return prices, dates
+
+
+# Kaba kuvvet referans (sadece test): start gününden itibaren en fazla left işlemle elde edilebilecek
+# en iyi getiri çarpanını (1 + oran), tüm çakışmayan (alım, satım) seçimlerini deneyerek bulur.
+def best_k_brute(prices, start, left):
+    best = 1.0
+    if left == 0:
+        return best
+    for buy in range(start, len(prices)):
+        for sell in range(buy + 1, len(prices)):
+            # Sonraki işlemin alımı bu satımdan sonraki günden başlar
+            value = prices[sell] / prices[buy] * best_k_brute(prices, sell + 1, left - 1)
+            if value > best:
+                best = value
+    return best
+
+
+def test_k_trades_k1_equals_best_trade_random():
+    random.seed(11)
+    for case in range(100):
+        prices, dates = make_random_prices(random.randint(2, 60))
+        single = best_trade(prices, dates, "kadane")
+        multi = best_k_trades(prices, dates, 1)
+        if single["karli"]:
+            assert multi["islem_sayisi"] == 1
+            trade = multi["islemler"][0]
+            assert trade[0] == single["alim_tarihi"] and trade[2] == single["satim_tarihi"]
+            assert math.isclose(multi["toplam_getiri_orani"], single["getiri_orani"])
+        else:
+            assert multi["islem_sayisi"] == 0
+            assert multi["toplam_getiri_orani"] == 0
+
+
+def test_k_trades_k1_equals_best_trade_thyao():
+    # Gerçek veri: data/clean yoksa (repo yeni klonlandıysa, download_data.py çalışmadıysa) atla
+    if not os.path.exists(os.path.join(CLEAN_DIR, "THYAO.csv")):
+        pytest.skip("data/clean/THYAO.csv yok (önce download_data.py ve clean_data.py)")
+    for currency in ["TL", "USD"]:
+        dates, prices = load_stock("THYAO", currency)
+        single = best_trade(prices, dates, "kadane")
+        trade = best_k_trades(prices, dates, 1)["islemler"][0]
+        assert trade[0] == single["alim_tarihi"] and trade[2] == single["satim_tarihi"]
+        assert math.isclose(trade[4], single["getiri_orani"])
+
+
+def test_k_trades_equals_brute_force_small():
+    random.seed(12)
+    for case in range(60):
+        prices, dates = make_random_prices(random.randint(2, 12))
+        for k in [2, 3]:
+            result = best_k_trades(prices, dates, k)
+            assert math.isclose(result["toplam_getiri_orani"] + 1, best_k_brute(prices, 0, k))
+
+
+def test_k_trades_monotonic_and_non_overlapping():
+    random.seed(13)
+    for case in range(50):
+        prices, dates = make_random_prices(random.randint(2, 80))
+        previous = 0.0
+        for k in [1, 2, 3, 5, 10]:
+            result = best_k_trades(prices, dates, k)
+            # k arttıkça getiri azalmamalı
+            assert result["toplam_getiri_orani"] >= previous - 1e-12
+            previous = result["toplam_getiri_orani"]
+
+            trades = result["islemler"]
+            assert result["islem_sayisi"] == len(trades) and len(trades) <= k
+            total = 1.0
+            for t in range(len(trades)):
+                # Her işlemde alım satımdan önce, kârlı; bir sonraki alım bu satımdan sonra
+                assert trades[t][0] < trades[t][2]
+                assert trades[t][4] > 0
+                if t > 0:
+                    assert trades[t - 1][2] < trades[t][0]
+                total = total * (1 + trades[t][4])
+            # İşlemlerin getirileri çarpılınca toplam getiri çıkmalı
+            assert math.isclose(total - 1, result["toplam_getiri_orani"], abs_tol=1e-9)

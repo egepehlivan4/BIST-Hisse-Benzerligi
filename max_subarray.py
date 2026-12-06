@@ -107,8 +107,42 @@ def max_subarray_kadane(arr):
     return best_sum, best_start, best_end
 
 
+# Açık dinamik programlama (DP tablosu) ile max subarray.
+# Alt problem: dp[i] = i. indekste BİTEN en iyi aralığın toplamı; start[i] = o aralığın başlangıcı.
+# Taban durum: dp[0] = arr[0], start[0] = 0.
+# Bağıntı: dp[i] = max(arr[i], dp[i-1] + arr[i])  -> i'de yeniden başla ya da önceki aralığı uzat.
+# Cevap: dp'deki en büyük değer ve onun indeksi (aralık start[i]..i).
+# Zaman: O(n)  Bellek: O(n) (dp ve start listeleri)
+# max_subarray_kadane aynı bağıntının yer optimizasyonlu hali: dp[i] için sadece dp[i-1] gerektiği için
+# listenin yerine tek değişken (current_sum) yeterli, bellek O(1) olur.
+def max_subarray_dp_table(arr):
+    if len(arr) == 0:
+        raise ValueError("Liste boş olamaz")
+
+    dp = [arr[0]]
+    start = [0]
+
+    for i in range(1, len(arr)):
+        # max(arr[i], dp[i-1] + arr[i]): dp[i-1] negatifse arr[i] daha büyüktür, i'den yeniden başla.
+        # dp[i-1] = 0 iken uzatıyoruz (Kadane ile aynı eşitlik kuralı, böylece aynı aralık bulunur).
+        if dp[i - 1] < 0:
+            dp.append(arr[i])
+            start.append(i)
+        else:
+            dp.append(dp[i - 1] + arr[i])
+            start.append(start[i - 1])
+
+    # Cevap: dp'deki en büyük değer (eşitlikte ilk görülen, Kadane gibi)
+    best_end = 0
+    for i in range(1, len(dp)):
+        if dp[i] > dp[best_end]:
+            best_end = i
+
+    return dp[best_end], start[best_end], best_end
+
+
 # Fiyat serisinde en kârlı tek alım-satım aralığını bulur.
-# Zaman: seçilen yönteme göre O(n²) / O(n log n) / O(n)  Bellek: O(n) (log getiri listesi)
+# Zaman: seçilen yönteme göre O(n²) / O(n log n) / O(n) / O(n)  Bellek: O(n) (log getiri listesi)
 # Neden log getiri: r[i] = ln(P[i+1] / P[i]) olursa r[a] + ... + r[b] = ln(P[b+1] / P[a]) olur.
 # Yani en büyük toplam = en yüksek getiri oranı. Getiri oranı = exp(toplam) - 1.
 def best_trade(prices, dates, method):
@@ -126,8 +160,10 @@ def best_trade(prices, dates, method):
         result = max_subarray_divide(returns, 0, len(returns) - 1)
     elif method == "kadane":
         result = max_subarray_kadane(returns)
+    elif method == "dp_table":
+        result = max_subarray_dp_table(returns)
     else:
-        raise ValueError("method 'brute', 'divide' veya 'kadane' olmalı")
+        raise ValueError("method 'brute', 'divide', 'kadane' veya 'dp_table' olmalı")
 
     best_sum = result[0]
     start = result[1]

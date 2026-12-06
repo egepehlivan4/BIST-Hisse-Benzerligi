@@ -24,8 +24,13 @@ EXPECTED_PLOTS = [
     "sure_arama.png", "oran_max_subarray.png", "oran_hareketli_ortalama.png", "oran_kendall_tau.png",
     "oran_siralama.png", "oran_arama.png", "bellek.png", "k_deneyi.png", "girdi_deneyi.png",
     "thyao_en_karli_aralik.png", "thyao_en_karli_aralik_tum_donem.png", "benzerlik_isi_haritasi.png",
-    "benzerlik_en_cok_en_az.png",
+    "benzerlik_en_cok_en_az.png", "thyao_k_islem.png",
 ]
+
+# Dinamik programlama ile sonradan eklenen algoritmalar ve grafikleri. Kısmi benchmark (ONLY_GROUPS) henüz
+# çalışmadıysa yoklar; çalıştıysa tüm boyutlarda olmalılar ("ya hepsi ya hiçbiri").
+NEW_ALGORITHMS = ["dp_table", "k_trades"]
+NEW_BENCHMARK_PLOTS = ["sure_k_islem.png", "oran_k_islem.png", "k_islem_deneyi.png"]
 
 # Kontrol sonuçları: [ad, geçti_mi, açıklama]
 results = []
@@ -305,12 +310,24 @@ def check_benchmark():
         for i in range(len(names)):
             found[names[i] + "_" + str(sizes[i])] = True
         missing = []
+        expected = []
         for name in ALGORITHMS:
+            expected.append(name)
+        for name in NEW_ALGORITHMS:
+            present = 0
+            for n in SIZES:
+                if name + "_" + str(n) in found:
+                    present = present + 1
+            # Yeni algoritma hiç ölçülmediyse beklenmez; bir boyutta bile varsa hepsinde olmalı
+            if present > 0:
+                expected.append(name)
+        for name in expected:
             for n in SIZES:
                 if name + "_" + str(n) not in found:
                     missing.append(name + "_" + str(n))
-        report(file_name + ": tüm algoritma × n kombinasyonları var (" + str(len(ALGORITHMS) * len(SIZES)) + ")",
-               len(missing) == 0 and len(names) == len(ALGORITHMS) * len(SIZES), "eksik: " + str(missing))
+        report(file_name + ": tüm algoritma × n kombinasyonları var (" + str(len(expected)) + " algoritma × "
+               + str(len(SIZES)) + ")",
+               len(missing) == 0 and len(names) == len(expected) * len(SIZES), "eksik: " + str(missing))
         if file_name == "sure.csv":
             false_count = 0
             for value in table["dogru"].tolist():
@@ -319,15 +336,49 @@ def check_benchmark():
             report("sure.csv: dogru sütununda False yok", false_count == 0, str(false_count) + " False")
 
 
-# 6) grafikler: beklenen 17 PNG var ve boş değil.
+# 7) k_islem_ozet: 2 dosya × 25 hisse; k = 1 sonucu Kadane ile aynı; toplam getiri k arttıkça azalmıyor.
+def check_k_trades():
+    file_names = csv_files(RESULTS_DIR, "k_islem_ozet_")
+    counts_ok = len(file_names) == 2
+    same_problems = []
+    order_problems = []
+    for file_name in file_names:
+        table = pd.read_csv(os.path.join(RESULTS_DIR, file_name))
+        if len(table) != len(TICKERS):
+            counts_ok = False
+        for r in range(len(table)):
+            row = table.iloc[r]
+            if not row["k1_kadane_ile_ayni"]:
+                same_problems.append(file_name + " " + row["hisse"])
+            previous = -1.0
+            for k in [1, 2, 3, 5]:
+                if row["getiri_yuzde_k" + str(k)] < previous or row["islem_sayisi_k" + str(k)] > k:
+                    order_problems.append(file_name + " " + row["hisse"])
+                previous = row["getiri_yuzde_k" + str(k)]
+    report("k_islem_ozet: 2 dosya, her birinde " + str(len(TICKERS)) + " hisse", counts_ok,
+           str(len(file_names)) + " dosya")
+    report("k_islem_ozet: k = 1 sonucu tek işlemli Kadane getirisiyle aynı", len(same_problems) == 0,
+           str(same_problems[:5]))
+    report("k_islem_ozet: getiri k ile azalmıyor, işlem sayısı ≤ k", len(order_problems) == 0, str(order_problems[:5]))
+
+
+# 6) grafikler: beklenen PNG'ler var ve boş değil.
 def check_plots():
     folder = os.path.join(RESULTS_DIR, "grafikler")
-    missing = []
+    expected = []
     for file_name in EXPECTED_PLOTS:
+        expected.append(file_name)
+    # k işlem benchmark grafikleri sadece k_trades ölçüldüyse beklenir
+    times = pd.read_csv(os.path.join(RESULTS_DIR, "benchmark", "sure.csv"))
+    if "k_trades" in times["algoritma"].tolist():
+        for file_name in NEW_BENCHMARK_PLOTS:
+            expected.append(file_name)
+    missing = []
+    for file_name in expected:
         path = os.path.join(folder, file_name)
         if not os.path.exists(path) or os.path.getsize(path) == 0:
             missing.append(file_name)
-    report("grafikler: beklenen " + str(len(EXPECTED_PLOTS)) + " PNG var ve boş değil", len(missing) == 0,
+    report("grafikler: beklenen " + str(len(expected)) + " PNG var ve boş değil", len(missing) == 0,
            "eksik/boş: " + str(missing))
 
 
@@ -337,6 +388,7 @@ def main():
     check_similarity()
     check_moving_averages()
     check_benchmark()
+    check_k_trades()
     check_plots()
 
     passed = 0

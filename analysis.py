@@ -5,6 +5,7 @@ import pandas as pd
 
 from data_loader import TICKERS, load_stock, load_pair, log_returns
 from max_subarray import best_trade
+from k_transactions import best_k_trades
 from sliding_window import moving_average_naive, moving_average_sliding
 from sliding_window import period_return_naive, period_return_sliding
 from inversions import kendall_tau, similarity_score, y_sorted_by_x
@@ -135,6 +136,86 @@ def best_trades_all(start, end, currency):
 
     os.makedirs(RESULTS_DIR, exist_ok=True)
     file_name = "en_karli_araliklar_" + currency + "_" + period_label(start, end) + ".csv"
+    pd.DataFrame(rows).to_csv(os.path.join(RESULTS_DIR, file_name), index=False)
+    print("Kaydedildi: results/" + file_name)
+    return rows
+
+
+# Tek hisse için her k değerinde "en fazla k işlem" stratejisi: toplam getiri ve işlemler.
+# Her işlem bir satır; kârlı işlem yoksa o k için işlem bilgisi boş tek satır yazılır.
+# Dosya: results/k_islem_{hisse}_{para}_{dönem}.csv
+# Zaman: O(n·K) (K = k_list'teki k'ların toplamı)  Bellek: O(n·k_max)
+def k_trades_report(ticker, start, end, currency, k_list=[1, 2, 3, 5, 10]):
+    dates, prices = load_stock(ticker, currency)
+    dates, prices = slice_by_dates(dates, prices, start, end)
+    if len(prices) < 2:
+        raise ValueError("Bu aralıkta yeterli veri yok")
+
+    rows = []
+    results = []
+    for k in k_list:
+        result = best_k_trades(prices, dates, k)
+        results.append(result)
+        total_percent = round(result["toplam_getiri_orani"] * 100, 2)
+        if result["islem_sayisi"] == 0:
+            rows.append({"k": k, "toplam_getiri_yuzde": total_percent, "islem_sayisi": 0, "islem_no": 0,
+                         "alim_tarihi": "", "alim_fiyati": None, "satim_tarihi": "", "satim_fiyati": None,
+                         "getiri_yuzde": None})
+        for t in range(result["islem_sayisi"]):
+            trade = result["islemler"][t]
+            rows.append({
+                "k": k,
+                "toplam_getiri_yuzde": total_percent,
+                "islem_sayisi": result["islem_sayisi"],
+                "islem_no": t + 1,
+                "alim_tarihi": trade[0],
+                "alim_fiyati": round(trade[1], 4),
+                "satim_tarihi": trade[2],
+                "satim_fiyati": round(trade[3], 4),
+                "getiri_yuzde": round(trade[4] * 100, 2),
+            })
+
+    os.makedirs(RESULTS_DIR, exist_ok=True)
+    file_name = "k_islem_" + ticker + "_" + currency + "_" + period_label(start, end) + ".csv"
+    pd.DataFrame(rows).to_csv(os.path.join(RESULTS_DIR, file_name), index=False)
+    print("Kaydedildi: results/" + file_name)
+    return results
+
+
+# Tüm hisseler için k = 1, 2, 3, 5 işlemle toplam getiri özeti (k = 5 getirisine göre büyükten küçüğe).
+# k1_kadane_ile_ayni: k = 1 sonucu tek işlemli best_trade (Kadane) getirisine eşit mi (kontrol).
+# Dosya: results/k_islem_ozet_{para}_{dönem}.csv
+# Zaman: O(H·n·11) (H = hisse sayısı, 1+2+3+5 = 11)  Bellek: O(n·5)
+def k_trades_summary(start, end, currency):
+    items = []
+    for ticker in TICKERS:
+        dates, prices = load_stock(ticker, currency)
+        dates, prices = slice_by_dates(dates, prices, start, end)
+        if len(prices) < 2:
+            print(ticker, ": bu aralıkta yeterli veri yok, atlandı")
+            continue
+
+        row = {"hisse": ticker}
+        for k in [1, 2, 3, 5]:
+            result = best_k_trades(prices, dates, k)
+            row["getiri_yuzde_k" + str(k)] = round(result["toplam_getiri_orani"] * 100, 2)
+            row["islem_sayisi_k" + str(k)] = result["islem_sayisi"]
+            if k == 1:
+                single = best_trade(prices, dates, "kadane")
+                single_rate = 0.0
+                if single["karli"]:
+                    single_rate = single["getiri_orani"]
+                row["k1_kadane_ile_ayni"] = math.isclose(result["toplam_getiri_orani"], single_rate,
+                                                         rel_tol=1e-9, abs_tol=1e-12)
+        items.append((row, row["getiri_yuzde_k5"]))
+
+    sorted_items = merge_sort_by_score(items)
+    rows = []
+    for item in sorted_items:
+        rows.append(item[0])
+
+    os.makedirs(RESULTS_DIR, exist_ok=True)
+    file_name = "k_islem_ozet_" + currency + "_" + period_label(start, end) + ".csv"
     pd.DataFrame(rows).to_csv(os.path.join(RESULTS_DIR, file_name), index=False)
     print("Kaydedildi: results/" + file_name)
     return rows
