@@ -1,6 +1,7 @@
 # BIST Hisse Fiyat Serilerinde Kârlı İşlem Aralığı ve Hisse Benzerliği Analizi
 
-**Ders:** BMT317 Algoritmalar — Gazi Üniversitesi Teknoloji Fakültesi, Bilgisayar Mühendisliği, 2026-2027 Güz
+**Ders:** BMT317 Algoritmalar — Gazi Üniversitesi Teknoloji Fakültesi, Bilgisayar Mühendisliği, 2026-2027 Güz\
+**Öğretim üyesi:** Doç. Dr. Adem Tekerek\
 **Yazar:** Ege Pehlivan
 
 Borsa İstanbul'daki (BIST) 25 büyük hissenin 2010–2026 günlük fiyatları üzerinde, ders kapsamındaki algoritmaları **hazır fonksiyon kullanmadan** kodlayıp hem gerçek veriye uyguladık hem de 100 ile 50.000 arasındaki boyutlarda süre ve bellek açısından karşılaştırdık.
@@ -72,7 +73,7 @@ Algoritma dosyalarında `sorted()`, `.sort()`, `bisect`, `numpy`, `pandas.rollin
 - **USD dönüşümü:** Hisse fiyatı, aynı günün USD/TRY kapanışına bölünür (iki serinin ortak günleri). Dolar bazlı fiyat TL enflasyonunun etkisini azaltır.
 - **Temizlik (`clean_data.py`):** Boş ve sıfır/negatif fiyatlar silindi, tarihler sıralı ve tekrarsız hale getirildi. Yahoo'nun borsanın kapalı olduğu 2010-01-01 için verdiği satır silindi. Yahoo verisinde PGSUS için 2013-04-26'dan (halka arz günü) sonra 2013-07-23'e kadar satır yok; bu 3 aylık boşluk tek adımda +%53'lük sahte bir "günlük" getiri gibi görüneceği için PGSUS verisi 2013-07-24'ten başlatıldı. ±%25'i aşan günler `results/veri_kontrol.txt`'te listelenir (temizlikten sonra 0).
 - **Benchmark verisi (`make_benchmark_data.py`):** Gerçek veri hisse başına yaklaşık 4.300 gün olduğu için 100, 1.000, 5.000, 10.000 ve 50.000 boyutları **eşleştirilmiş bootstrap** ile üretildi: THYAO ve GARAN'ın ortak günlerindeki gerçek log getirilerinden `random.seed(42)` ile iadeli rastgele gün seçildi ve aynı gün iki hisse için birlikte alındı. Böylece getirilerin gerçek dağılımı ve iki hisse arasındaki ilişki korundu. Fiyat serisi başlangıç fiyatı 100 alınarak `p[i+1] = p[i] · exp(r[i])` ile geri hesaplandı.
-- Yahoo verisi telif nedeniyle repoya konmadı: `data/raw`, `data/clean` ve günlük fiyat sütunu içeren `results/hareketli_ortalama/` yok. Bunlar `download_data.py` ve ardından `run_all.py` ile yeniden üretilir. `data/benchmark` (bootstrap ile üretilmiş) repoda.
+- Yahoo verisi Yahoo Finance kullanım koşulları nedeniyle repoya konmadı: `data/raw`, `data/clean` ve günlük fiyat sütunu içeren `results/hareketli_ortalama/` yok. Bunlar `download_data.py` ve ardından `run_all.py` ile yeniden üretilir. `data/benchmark` (bootstrap ile üretilmiş) repoda.
 
 ## Klasör yapısı
 
@@ -124,5 +125,5 @@ Not: `download_data.py` her çalıştırıldığında Yahoo'dan güncel veri ind
 
 - **Kendall tau eşitlikleri düzeltilmedi.** x'te veya y'de eşit olan çiftler (ör. 0 getirili günler) ters çift sayılmadığı için "uyumlu" tarafa düşer ve tau biraz yukarı çıkar. THYAO–GARAN için bizim değer 0,3569, eşitlikleri düzelten scipy tau-b 0,3517 (`check_data.py`).
 - **TL sonuçları nominaldir.** TL bazlı getirilerin büyük kısmı enflasyondan gelir (THYAO tüm dönem TL'de yaklaşık %20.740, USD'de %1.023); karşılaştırma için USD sonuçları da verildi.
-- **Bootstrap verisi tekrarlı değerler içerir.** 50.000 değer yaklaşık 3.962 farklı günlük getiriden oluşuyor; bu, quick sort'un eşit elemanları tek adımda ayırmasını kolaylaştırıp beklenenden hızlı büyümesine yol açıyor.
+- **Bootstrap verisi tekrarlı değerler içerir.** 50.000 değer yaklaşık 3.962 farklı günlük getiriden oluşuyor; bu, quick sort'un eşit elemanları tek adımda ayırmasını kolaylaştırıyor; bu yüzden quick sort'un süresi n log n'den daha yavaş büyüyor (deneysel eğim 0,95, beklenen 1,11).
 - **En kârlı aralık geriye dönüktür.** Geçmişteki en iyi aralık ancak sonradan bilinebilir; geçmiş getiriler gelecekteki getirileri garanti etmez. Bu proje bir ders çalışmasıdır, **yatırım tavsiyesi değildir**.
