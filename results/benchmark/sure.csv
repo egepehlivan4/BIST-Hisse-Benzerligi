@@ -1,0 +1,56 @@
+grup,algoritma,teorik_karmasiklik,n,sure_ms,tekrar,dogru
+max_subarray,brute,O(n²),100,0.0965,5,True
+max_subarray,divide,O(n log n),100,0.0524,5,True
+max_subarray,kadane,O(n),100,0.0039,5,True
+hareketli_ortalama,ma_naive,O(n·k),100,0.0333,5,True
+hareketli_ortalama,ma_sliding,O(n),100,0.0035,5,True
+kendall_tau,kendall_naive,O(n²),100,0.178,5,True
+kendall_tau,kendall_merge,O(n log n),100,0.1368,5,True
+siralama,merge_sort,O(n log n),100,0.0615,5,True
+siralama,quick_sort,"ortalama O(n log n), en kötü O(n²)",100,0.056,5,True
+arama,binary_search,O(log n) her arama,100,0.3783,5,True
+arama,linear_search,O(n) her arama,100,0.7137,5,True
+max_subarray,brute,O(n²),1000,10.0393,5,True
+max_subarray,divide,O(n log n),1000,0.6453,5,True
+max_subarray,kadane,O(n),1000,0.0283,5,True
+hareketli_ortalama,ma_naive,O(n·k),1000,0.7423,5,True
+hareketli_ortalama,ma_sliding,O(n),1000,0.0408,5,True
+kendall_tau,kendall_naive,O(n²),1000,12.3815,5,True
+kendall_tau,kendall_merge,O(n log n),1000,1.769,5,True
+siralama,merge_sort,O(n log n),1000,0.7828,5,True
+siralama,quick_sort,"ortalama O(n log n), en kötü O(n²)",1000,0.5453,5,True
+arama,binary_search,O(log n) her arama,1000,0.5715,5,True
+arama,linear_search,O(n) her arama,1000,6.3903,5,True
+max_subarray,brute,O(n²),5000,250.812,5,True
+max_subarray,divide,O(n log n),5000,3.8192,5,True
+max_subarray,kadane,O(n),5000,0.1405,5,True
+hareketli_ortalama,ma_naive,O(n·k),5000,4.2269,5,True
+hareketli_ortalama,ma_sliding,O(n),5000,0.2084,5,True
+kendall_tau,kendall_naive,O(n²),5000,305.0404,5,True
+kendall_tau,kendall_merge,O(n log n),5000,11.0382,5,True
+siralama,merge_sort,O(n log n),5000,4.738,5,True
+siralama,quick_sort,"ortalama O(n log n), en kötü O(n²)",5000,3.0599,5,True
+arama,binary_search,O(log n) her arama,5000,0.746,5,True
+arama,linear_search,O(n) her arama,5000,34.4833,5,True
+max_subarray,brute,O(n²),10000,981.0757,5,True
+max_subarray,divide,O(n log n),10000,7.5142,5,True
+max_subarray,kadane,O(n),10000,0.2745,5,True
+hareketli_ortalama,ma_naive,O(n·k),10000,8.6283,5,True
+hareketli_ortalama,ma_sliding,O(n),10000,0.381,5,True
+kendall_tau,kendall_naive,O(n²),10000,1252.0587,3,True
+kendall_tau,kendall_merge,O(n log n),10000,23.718,5,True
+siralama,merge_sort,O(n log n),10000,10.7297,5,True
+siralama,quick_sort,"ortalama O(n log n), en kötü O(n²)",10000,5.2607,5,True
+arama,binary_search,O(log n) her arama,10000,0.7659,5,True
+arama,linear_search,O(n) her arama,10000,69.7268,5,True
+max_subarray,brute,O(n²),50000,24928.3984,3,True
+max_subarray,divide,O(n log n),50000,41.1175,5,True
+max_subarray,kadane,O(n),50000,1.4592,5,True
+hareketli_ortalama,ma_naive,O(n·k),50000,43.6186,5,True
+hareketli_ortalama,ma_sliding,O(n),50000,2.0367,5,True
+kendall_tau,kendall_naive,O(n²),50000,31648.6172,1,True
+kendall_tau,kendall_merge,O(n log n),50000,137.2665,5,True
+siralama,merge_sort,O(n log n),50000,62.8168,5,True
+siralama,quick_sort,"ortalama O(n log n), en kötü O(n²)",50000,22.6152,5,True
+arama,binary_search,O(log n) her arama,50000,0.988,5,True
+arama,linear_search,O(n) her arama,50000,343.3723,5,True

@@ -1,0 +1,4 @@
+Günlük getirisi ±%25'i aşan günler (silinmedi, sadece listelendi)
+
+
+Toplam şüpheli gün: 0
