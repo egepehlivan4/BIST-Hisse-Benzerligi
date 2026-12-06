@@ -10,7 +10,8 @@ import tracemalloc
 import pandas as pd
 
 from analysis import lists_close
-from max_subarray import max_subarray_brute, max_subarray_divide, max_subarray_kadane
+from max_subarray import max_subarray_brute, max_subarray_divide, max_subarray_kadane, max_subarray_dp_table
+from k_transactions import best_k_trades
 from sliding_window import moving_average_naive, moving_average_sliding
 from inversions import kendall_tau, kendall_tau_naive
 from sorting import merge_sort, quick_sort
@@ -20,28 +21,38 @@ from searching import binary_search_first, linear_search
 # True iken bu iki ölçüm tahminen 1-3'er dakika sürer, bu normal.
 RUN_SLOW_50K = True
 
+# Boş liste: tüm gruplar ölçülür ve sure.csv / bellek.csv baştan yazılır.
+# Dolu liste (ör. ["max_subarray", "k_islem"]): sadece bu gruplar ölçülür; sonuçlar mevcut CSV'lere
+# EKLENİR, daha önce ölçülmüş (algoritma, n) satırları silinmez ve yeniden ölçülmez.
+ONLY_GROUPS = []
+
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 BENCHMARK_DATA_DIR = os.path.join(BASE_DIR, "data", "benchmark")
 OUTPUT_DIR = os.path.join(BASE_DIR, "results", "benchmark")
 
 SIZES = [100, 1000, 5000, 10000, 50000]
 MA_K = 50
+K_TRADES = 5
+K_TRADES_LIST = [1, 2, 5, 10, 20]
 SEARCH_COUNT = 1000
 SLOW_ALGORITHMS = ["brute", "kendall_naive"]
 
 # Grup adı ve o gruptaki algoritmalar (ilk algoritma doğruluk kontrolünde referans olur)
 GROUPS = [
-    ["max_subarray", ["brute", "divide", "kadane"]],
+    ["max_subarray", ["brute", "divide", "kadane", "dp_table"]],
     ["hareketli_ortalama", ["ma_naive", "ma_sliding"]],
     ["kendall_tau", ["kendall_naive", "kendall_merge"]],
     ["siralama", ["merge_sort", "quick_sort"]],
     ["arama", ["binary_search", "linear_search"]],
+    ["k_islem", ["k_trades"]],
 ]
 
 THEORY_TIME = {
     "brute": "O(n²)",
     "divide": "O(n log n)",
     "kadane": "O(n)",
+    "dp_table": "O(n)",
+    "k_trades": "O(n·k)",
     "ma_naive": "O(n·k)",
     "ma_sliding": "O(n)",
     "kendall_naive": "O(n²)",
@@ -56,6 +67,8 @@ THEORY_MEMORY = {
     "brute": "O(1)",
     "divide": "O(log n)",
     "kadane": "O(1)",
+    "dp_table": "O(n)",
+    "k_trades": "O(n·k)",
     "ma_naive": "O(n)",
     "ma_sliding": "O(n)",
     "kendall_naive": "O(n)",
@@ -84,6 +97,9 @@ def load_benchmark_data(n):
         "ret_b": table["ret_b"].tolist(),
         "price_a": table["price_a"].tolist(),
         "k": MA_K,
+        "trade_k": K_TRADES,
+        # best_k_trades tarih listesi de ister; benchmark verisinde tarih yok, gün numarası yeterli
+        "days": list(range(n)),
         "sorted_list": sorted_list,
         "targets": targets,
     }
@@ -107,6 +123,10 @@ def run_algorithm(name, data):
         return max_subarray_divide(data["ret_a"], 0, len(data["ret_a"]) - 1)
     elif name == "kadane":
         return max_subarray_kadane(data["ret_a"])
+    elif name == "dp_table":
+        return max_subarray_dp_table(data["ret_a"])
+    elif name == "k_trades":
+        return best_k_trades(data["price_a"], data["days"], data["trade_k"])
     elif name == "ma_naive":
         return moving_average_naive(data["price_a"], data["k"])
     elif name == "ma_sliding":
@@ -137,6 +157,33 @@ def same_result(group_name, first, second):
     else:
         # kendall: aynı ters çift sayısı -> birebir aynı tau; sıralama: aynı liste; arama: aynı toplam
         return first == second
+
+
+# Bu çalıştırmada ölçülecek gruplar (ONLY_GROUPS boşsa hepsi).
+def selected_groups():
+    if len(ONLY_GROUPS) == 0:
+        return GROUPS
+    groups = []
+    for group in GROUPS:
+        if group[0] in ONLY_GROUPS:
+            groups.append(group)
+    return groups
+
+
+# ONLY_GROUPS doluysa mevcut CSV'nin satırlarını okur (yoksa boş liste); boşsa baştan yazılacağı için boş liste.
+def existing_rows(file_name):
+    path = os.path.join(OUTPUT_DIR, file_name)
+    if len(ONLY_GROUPS) == 0 or not os.path.exists(path):
+        return []
+    return pd.read_csv(path).to_dict("records")
+
+
+# (algoritma, n) satırı listede zaten var mı?
+def already_measured(rows, name, n):
+    for row in rows:
+        if row["algoritma"] == name and row["n"] == n:
+            return True
+    return False
 
 
 # 50.000'de yavaş O(n²) ölçümler atlanacak mı?
@@ -194,17 +241,23 @@ def measure_memory(name, data):
 # Doğruluk kontrolü için ölçümün ilk çalıştırmasının sonucunu kullanıyoruz; ayrıca bir kez daha
 # çalıştırmak 50.000'deki dakikalarca süren O(n²) ölçümleri ikiye katlardı.
 def run_time_benchmark():
-    rows = []
+    rows = existing_rows("sure.csv")
     for n in SIZES:
         data = load_benchmark_data(n)
         print()
         print("--- Süre ölçümü, n =", n, "---")
-        for group in GROUPS:
+        for group in selected_groups():
             group_name = group[0]
             reference = None
             for name in group[1]:
                 if should_skip(name, n):
                     print("  ", name, ": atlandı (RUN_SLOW_50K = False)")
+                    continue
+                if already_measured(rows, name, n):
+                    # Eski ölçüm korunur; doğruluk kontrolü için referans sonuç yine hesaplanır
+                    if reference is None:
+                        reference = run_algorithm(name, data)
+                    print("  ", name, ": zaten ölçülmüş, eski satır korundu")
                     continue
 
                 sure_ms, repeat, result = measure_time(name, data)
@@ -232,15 +285,18 @@ def run_time_benchmark():
 # 3) Bellek ölçümü: süre ölçümünden AYRI çalıştırılır, çünkü tracemalloc her bellek ayırmayı
 # izlediği için kodu belirgin şekilde yavaşlatır ve aynı anda süre ölçülürse süreler bozulur.
 def run_memory_benchmark():
-    rows = []
+    rows = existing_rows("bellek.csv")
     for n in SIZES:
         data = load_benchmark_data(n)
         print()
         print("--- Bellek ölçümü, n =", n, "---")
-        for group in GROUPS:
+        for group in selected_groups():
             for name in group[1]:
                 if should_skip(name, n):
                     print("  ", name, ": atlandı (RUN_SLOW_50K = False)")
+                    continue
+                if already_measured(rows, name, n):
+                    print("  ", name, ": zaten ölçülmüş, eski satır korundu")
                     continue
                 peak_kb = measure_memory(name, data)
                 rows.append({
@@ -268,6 +324,23 @@ def run_k_experiment():
             sure_ms, repeat, result = measure_time(name, data)
             rows.append({"algoritma": name, "n": n, "k": k, "sure_ms": round(sure_ms, 4)})
             print("  ", name, "k =", k, ":", format(sure_ms, ".3f"), "ms")
+    return rows
+
+
+# 6) İşlem sayısı deneyi: n = 10.000 sabit, k değişiyor. best_k_trades O(n·k) olduğu için süre k ile
+# doğrusal büyümeli.
+def run_k_trades_experiment():
+    rows = []
+    n = 10000
+    data = load_benchmark_data(n)
+    print()
+    print("--- k işlem deneyi, n =", n, "---")
+    for k in K_TRADES_LIST:
+        data["trade_k"] = k
+        sure_ms, repeat, result = measure_time("k_trades", data)
+        rows.append({"algoritma": "k_trades", "n": n, "k": k, "sure_ms": round(sure_ms, 4),
+                     "toplam_getiri_orani": result["toplam_getiri_orani"], "islem_sayisi": result["islem_sayisi"]})
+        print("   k_trades k =", k, ":", format(sure_ms, ".3f"), "ms")
     return rows
 
 
@@ -326,12 +399,20 @@ def write_conditions(start_time, total_seconds):
         "Veri: THYAO ve GARAN'ın ortak işlem günlerindeki gerçek günlük log getirilerinden bootstrap",
         "(iadeli rastgele gün seçimi, random.seed(42)); aynı gün iki hisse için birlikte alındı.",
         "Boyutlar: " + str(SIZES) + ". Hareketli ortalamada k = " + str(MA_K) + ".",
+        "En fazla k işlem (k_trades): price_a serisi, k = " + str(K_TRADES) + "; işlem sayısı deneyinde n = 10.000, k = "
+        + str(K_TRADES_LIST) + ".",
+        "Ölçülen gruplar: " + ("hepsi" if len(ONLY_GROUPS) == 0 else ", ".join(ONLY_GROUPS)
+                               + " (daha önce ölçülmüş algoritma/boyut satırları korundu)"),
         "Arama: 0..n-1 sıralı tam sayı listesinde seed 42 ile seçilen " + str(SEARCH_COUNT) + " hedef, toplam süre.",
         "50.000'de O(n²) ölçümler: " + ("yapıldı" if RUN_SLOW_50K else "atlandı (RUN_SLOW_50K = False)"),
         "",
         "Toplam çalışma süresi: " + format(total_seconds / 60, ".1f") + " dakika",
     ]
-    with open(os.path.join(OUTPUT_DIR, "deney_kosullari.txt"), "w", encoding="utf-8") as output_file:
+    # Kısmi çalıştırma, tam çalıştırmanın koşul dosyasının üzerine yazmasın
+    file_name = "deney_kosullari.txt"
+    if len(ONLY_GROUPS) > 0:
+        file_name = "deney_kosullari_" + "_".join(ONLY_GROUPS) + ".txt"
+    with open(os.path.join(OUTPUT_DIR, file_name), "w", encoding="utf-8") as output_file:
         output_file.write("\n".join(lines) + "\n")
 
 
@@ -349,11 +430,22 @@ def main():
     memory_rows = run_memory_benchmark()
     pd.DataFrame(memory_rows).to_csv(os.path.join(OUTPUT_DIR, "bellek.csv"), index=False)
 
-    k_rows = run_k_experiment()
-    pd.DataFrame(k_rows).to_csv(os.path.join(OUTPUT_DIR, "k_deneyi.csv"), index=False)
+    # Ek deneyler sadece ilgili grup ölçülüyorsa çalışır
+    names = []
+    for group in selected_groups():
+        names.append(group[0])
 
-    input_rows = run_input_experiment()
-    pd.DataFrame(input_rows).to_csv(os.path.join(OUTPUT_DIR, "girdi_deneyi.csv"), index=False)
+    if "hareketli_ortalama" in names:
+        k_rows = run_k_experiment()
+        pd.DataFrame(k_rows).to_csv(os.path.join(OUTPUT_DIR, "k_deneyi.csv"), index=False)
+
+    if "siralama" in names:
+        input_rows = run_input_experiment()
+        pd.DataFrame(input_rows).to_csv(os.path.join(OUTPUT_DIR, "girdi_deneyi.csv"), index=False)
+
+    if "k_islem" in names:
+        k_trade_rows = run_k_trades_experiment()
+        pd.DataFrame(k_trade_rows).to_csv(os.path.join(OUTPUT_DIR, "k_islem_deneyi.csv"), index=False)
 
     total_seconds = time.perf_counter() - begin
     write_conditions(start_time, total_seconds)

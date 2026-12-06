@@ -9,7 +9,9 @@ from matplotlib.colors import LinearSegmentedColormap
 import pandas as pd
 
 from analysis import moving_average_report
-from benchmark import MA_K
+from benchmark import MA_K, K_TRADES
+from data_loader import load_stock
+from k_transactions import best_k_trades
 from data_loader import TICKERS
 from max_subarray import best_trade
 from sorting import merge_sort_by_score
@@ -27,6 +29,8 @@ COLORS = {
     "brute": "#f47230",
     "divide": "#00b894",
     "kadane": "#257de0",
+    "dp_table": "#6a4ce2",
+    "k_trades": "#257de0",
     "ma_naive": "#f47230",
     "ma_sliding": "#257de0",
     "kendall_naive": "#f47230",
@@ -57,11 +61,12 @@ GRID_COLOR = "#e7e7e7"
 AXIS_COLOR = "#c2c2c2"
 
 GROUPS = [
-    ["max_subarray", "Max subarray", ["brute", "divide", "kadane"]],
+    ["max_subarray", "Max subarray", ["brute", "divide", "kadane", "dp_table"]],
     ["hareketli_ortalama", "Hareketli ortalama (k = 50)", ["ma_naive", "ma_sliding"]],
     ["kendall_tau", "Kendall tau", ["kendall_naive", "kendall_merge"]],
     ["siralama", "Sıralama", ["merge_sort", "quick_sort"]],
     ["arama", "Arama (1000 hedef)", ["binary_search", "linear_search"]],
+    ["k_islem", "En fazla k işlem (k = 5)", ["k_trades"]],
 ]
 
 # Her algoritmanın teorik zaman fonksiyonu f(n).
@@ -71,6 +76,8 @@ THEORY_F = {
     "brute": "n²",
     "divide": "n log n",
     "kadane": "n",
+    "dp_table": "n",
+    "k_trades": "n·k, k = 5",
     "ma_naive": "n·k",
     "ma_sliding": "n",
     "kendall_naive": "n²",
@@ -128,6 +135,9 @@ def theory_value(f_name, n):
     elif f_name == "n·k":
         # Naive hareketli ortalama: (n - k + 1) pencere × k toplama
         return (n - MA_K + 1) * MA_K
+    elif f_name == "n·k, k = 5":
+        # En fazla k işlem: k = 5 sabit (benchmark.py'deki K_TRADES), tablo (k + 1)·n hücre
+        return n * K_TRADES
     else:
         raise ValueError("Bilinmeyen teorik fonksiyon: " + f_name)
 
@@ -188,11 +198,25 @@ def measured_sizes(values_by_n):
     return sizes
 
 
+# Gruptaki algoritmalardan CSV'de ölçümü olanları döndürür (yeni eklenen bir algoritma henüz
+# ölçülmediyse grafik ve tablolar onsuz çizilir, program durmaz).
+def measured_names(names, values):
+    result = []
+    for name in names:
+        if name in values:
+            result.append(name)
+    return result
+
+
 # A1) Her grup için süre grafiği: ölçülen noktalar + n = 1000'e ölçeklenmiş teorik eğri.
 def plot_time_groups(times):
     for group in GROUPS:
+        names = measured_names(group[2], times)
+        if len(names) == 0:
+            print("Atlandı (sure.csv'de ölçüm yok): sure_" + group[0] + ".png")
+            continue
         figure, axis = plt.subplots(figsize=(7, 4.5))
-        for name in group[2]:
+        for name in names:
             sizes = measured_sizes(times[name])
             measured = []
             for n in sizes:
@@ -222,8 +246,12 @@ def plot_time_groups(times):
 # yani teori doğruysa çizgi 1 civarında yatay kalmalı.
 def plot_ratio_groups(times):
     for group in GROUPS:
+        names = measured_names(group[2], times)
+        if len(names) == 0:
+            print("Atlandı (sure.csv'de ölçüm yok): oran_" + group[0] + ".png")
+            continue
         figure, axis = plt.subplots(figsize=(7, 4.5))
-        for name in group[2]:
+        for name in names:
             f_name = THEORY_F[name]
             base_ratio = times[name][SCALE_N] / theory_value(f_name, SCALE_N)
             sizes = measured_sizes(times[name])
@@ -252,13 +280,14 @@ def plot_ratio_groups(times):
 def write_complexity_table(times, time_theory, memory, memory_theory):
     rows = []
     for group in GROUPS:
+        names = measured_names(group[2], times)
         # Gruptaki en yavaş yöntemin n = 50000 süresi (hızlanma için)
         slowest = 0
-        for name in group[2]:
+        for name in names:
             if times[name][50000] > slowest:
                 slowest = times[name][50000]
 
-        for name in group[2]:
+        for name in names:
             # Beklenen eğim, teorik f(n)'in aynı boyutlardaki log-log eğimi
             # (n log n için ~1.1, log n için ~0.1 çıkar)
             theory_by_n = {}
@@ -318,6 +347,16 @@ def write_complexity_table(times, time_theory, memory, memory_theory):
             lines.append("Not (quick_sort): 3-yollu bölme eşit elemanları tek adımda ayırdığı için tekrarlı veride "
                          "çalışma süresi O(n log d) olur (d = farklı değer sayısı; 50.000'lik bootstrap verisinde "
                          "yaklaşık 3.962).")
+    for row in rows:
+        if row["algoritma"] == "dp_table":
+            lines.append("")
+            lines.append("Not (dp_table): Kadane ile aynı bağıntı dp[i] = max(arr[i], dp[i-1] + arr[i]); dp ve start "
+                         "listelerini tuttuğu için bellek O(n). Kadane sadece dp[i-1]'i tek değişkende tutan "
+                         "yer optimizasyonlu hali (bellek O(1)).")
+        if row["algoritma"] == "k_trades":
+            lines.append("")
+            lines.append("Not (k_trades): en fazla k işlem, k = 5 sabit; teorik f(n) = n·k, beklenen eğim 1. "
+                         "Grupta tek yöntem olduğu için hızlanma 1. k'nın etkisi: results/benchmark/k_islem_deneyi.csv.")
     with open(os.path.join(RESULTS_DIR, "karmasiklik_karsilastirma.md"), "w", encoding="utf-8") as md_file:
         md_file.write("\n".join(lines) + "\n")
     print("Kaydedildi: results/karmasiklik_karsilastirma.csv ve .md")
@@ -326,13 +365,18 @@ def write_complexity_table(times, time_theory, memory, memory_theory):
 
 # A5) Bellek grafiği: tüm algoritmalar, her grup ayrı panelde (aynı renkler aynı panelde buluşmasın).
 def plot_memory(memory):
-    figure, axes = plt.subplots(1, 5, figsize=(17, 4), sharey=True)
-    for g in range(len(GROUPS)):
-        group = GROUPS[g]
+    # Sadece ölçümü olan gruplar panel olur
+    groups = []
+    for group in GROUPS:
+        if len(measured_names(group[2], memory)) > 0:
+            groups.append(group)
+    figure, axes = plt.subplots(1, len(groups), figsize=(3.4 * len(groups), 4), sharey=True)
+    for g in range(len(groups)):
+        group = groups[g]
         axis = axes[g]
         marker_size = 11
         line_width = 4
-        for name in group[2]:
+        for name in measured_names(group[2], memory):
             sizes = measured_sizes(memory[name])
             peaks = []
             for n in sizes:
@@ -376,6 +420,30 @@ def plot_k_experiment():
     axis.set_title("Hareketli ortalama: pencere boyutunun etkisi (n = 10.000)")
     axis.legend()
     save_figure(figure, "k_deneyi.png")
+
+
+# A8) İşlem sayısı deneyi: n = 10.000 sabit, k değişiyor. O(n·k) olduğu için noktalar düz bir çizgiye
+# yakın olmalı (eksenler doğrusal). Ölçüm dosyası yoksa (benchmark henüz çalışmadıysa) atlanır.
+def plot_k_trades_experiment():
+    path = os.path.join(BENCHMARK_DIR, "k_islem_deneyi.csv")
+    if not os.path.exists(path):
+        print("Atlandı (k_islem_deneyi.csv yok): k_islem_deneyi.png")
+        return
+    table = pd.read_csv(path)
+    ks = table["k"].tolist()
+    durations = table["sure_ms"].tolist()
+
+    figure, axis = plt.subplots(figsize=(7, 4.5))
+    axis.plot(ks, durations, marker="o", markersize=6, linewidth=2, color=COLORS["k_trades"])
+    for i in range(len(ks)):
+        axis.annotate(format(durations[i], ".1f") + " ms", (ks[i], durations[i]), textcoords="offset points",
+                      xytext=(0, 8), ha="center", fontsize=8, color=TEXT_COLOR)
+    axis.set_xticks(ks)
+    axis.set_ylim(0, durations[-1] * 1.15)
+    axis.set_xlabel("En fazla işlem sayısı k")
+    axis.set_ylabel("Süre (ms)")
+    axis.set_title("En fazla k işlem: k'nın etkisi (n = 10.000, O(n·k))")
+    save_figure(figure, "k_islem_deneyi.png")
 
 
 # A7) Girdi tipi deneyi: gruplanmış çubuk grafik.
@@ -471,6 +539,38 @@ def plot_best_trade(ticker, start, end, currency, file_name):
     axis.set_title(ticker + " (" + unit + ") " + dates[0] + " – " + dates[-1]
                    + ": fiyat, hareketli ortalamalar ve en kârlı aralık\n" + text)
     axis.legend(loc="upper center", bbox_to_anchor=(0.5, -0.13), ncol=8)
+    save_figure(figure, file_name)
+
+
+# B11) THYAO için k = 1, 2, 3, 5 işlemli en iyi stratejiler: her k bir panel, fiyat üzerinde
+# alım-satım aralıkları gölgeli, alım ▲ ve satım ▼ işaretli.
+def plot_k_trades(ticker, currency, file_name):
+    dates, prices = load_stock(ticker, currency)
+    days = []
+    for date_text in dates:
+        days.append(datetime.date.fromisoformat(date_text))
+
+    k_values = [1, 2, 3, 5]
+    figure, axes = plt.subplots(len(k_values), 1, figsize=(10, 10), sharex=True)
+    for p in range(len(k_values)):
+        k = k_values[p]
+        axis = axes[p]
+        result = best_k_trades(prices, dates, k)
+        axis.plot(days, prices, color=PRICE_COLORS["fiyat"], linewidth=1)
+        for trade in result["islemler"]:
+            buy_day = datetime.date.fromisoformat(trade[0])
+            sell_day = datetime.date.fromisoformat(trade[2])
+            axis.axvspan(buy_day, sell_day, color=PRICE_COLORS["aralik"], alpha=0.6)
+            axis.plot([buy_day], [trade[1]], marker="^", markersize=9, color=PRICE_COLORS["alim"],
+                      markeredgecolor="white", linestyle="none")
+            axis.plot([sell_day], [trade[3]], marker="v", markersize=9, color=PRICE_COLORS["satim"],
+                      markeredgecolor="white", linestyle="none")
+        axis.set_title("k = " + str(k) + ": " + str(result["islem_sayisi"]) + " işlem, toplam getiri %"
+                       + format(result["toplam_getiri_orani"] * 100, ".2f"), fontsize=10, loc="left")
+        axis.set_ylabel("Fiyat (" + currency + ")")
+    axes[-1].set_xlabel("Tarih")
+    figure.suptitle(ticker + " (" + currency + ") " + dates[0] + " – " + dates[-1]
+                    + ": en fazla k işlemle en kârlı strateji (▲ alım, ▼ satım)", color=TEXT_COLOR)
     save_figure(figure, file_name)
 
 
@@ -583,11 +683,13 @@ def main():
     plot_memory(memory)
     plot_k_experiment()
     plot_input_experiment()
+    plot_k_trades_experiment()
 
     plot_best_trade("THYAO", "2024-01-01", "2026-12-04", "USD", "thyao_en_karli_aralik.png")
     plot_best_trade("THYAO", "", "", "USD", "thyao_en_karli_aralik_tum_donem.png")
     plot_heatmap("ilk_son")
     plot_top_bottom_pairs("ilk_son")
+    plot_k_trades("THYAO", "USD", "thyao_k_islem.png")
 
 
 if __name__ == "__main__":

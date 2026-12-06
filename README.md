@@ -8,11 +8,12 @@ Borsa İstanbul'daki (BIST) 25 büyük hissenin 2010–2026 günlük fiyatları 
 
 ## Problem
 
-Bir yatırımcının iki sorusu var: *Bu hissede geçmişte en kârlı alım-satım aralığı hangisiydi?* ve *Hangi hisseler birlikte hareket ediyor, hangileri çeşitlendirme için iyi aday?* Bunlar üç alt probleme ayrılıyor:
+Bir yatırımcının iki sorusu var: *Bu hissede geçmişte en kârlı alım-satım aralığı hangisiydi?* ve *Hangi hisseler birlikte hareket ediyor, hangileri çeşitlendirme için iyi aday?* Bunlar üç alt probleme ayrılıyor (dördüncüsü birinci problemin genişletmesi):
 
 1. **En kârlı alım-satım aralığı:** Günlük log getiriler `r[i] = ln(P[i+1] / P[i])` olarak hesaplanınca, `r[a] + … + r[b] = ln(P[b+1] / P[a])` olur. Yani en kârlı aralık, log getiri dizisinin **en büyük toplamlı alt dizisidir** (maximum subarray).
 2. **Hareketli ortalama ve dönemsel getiri:** 20/50/200 günlük hareketli ortalama ve 5/20/60 günlük getiri, **kayan pencere** problemidir.
 3. **Hisse benzerliği:** İki hissenin günlük getirileri arasındaki **Kendall tau** korelasyonu, getiri çiftleri bir hisseye göre sıralandıktan sonra diğerindeki **ters çift (inversion) sayısına** indirgenir. Sonuçları sıralamak için **sıralama**, tarih aralığı seçmek için **ikili arama** kullanılır.
+4. **En fazla k işlemle en kârlı strateji:** Çakışmayan en fazla k alım-satım ile en yüksek toplam getiri. Getiriler çarpılarak birleştiği için log fiyatlar `lp[i] = ln(P[i])` kullanılır; problem `profit[j][i]` tablosuyla **dinamik programlama** ile çözülür, işlemler geri izleme ile bulunur.
 
 ## Algoritmalar
 
@@ -20,7 +21,9 @@ Bir yatırımcının iki sorusu var: *Bu hissede geçmişte en kârlı alım-sat
 |---|---|---|---|---|
 | `max_subarray_brute` | Kaba kuvvet | O(n²) | O(1) | En kârlı aralık (`max_subarray.py`) |
 | `max_subarray_divide` + `max_crossing` | Böl ve yönet | O(n log n) | O(log n) | En kârlı aralık |
-| `max_subarray_kadane` | Dinamik programlama | O(n) | O(1) | En kârlı aralık |
+| `max_subarray_kadane` | Dinamik programlama (yer optimizasyonlu DP) | O(n) | O(1) | En kârlı aralık |
+| `max_subarray_dp_table` | Dinamik programlama (açık DP tablosu: `dp[i] = max(arr[i], dp[i-1] + arr[i])`) | O(n) | O(n) | En kârlı aralık (Kadane ile aynı bağıntı) |
+| `best_k_trades` | Dinamik programlama (tablo + geri izleme) | O(n·k) | O(n·k) | En fazla k işlemle en kârlı strateji (`k_transactions.py`) |
 | `moving_average_naive`, `period_return_naive` | Kaba kuvvet | O(n·k) | O(n) | Hareketli ortalama, dönemsel getiri (`sliding_window.py`) |
 | `moving_average_sliding`, `period_return_sliding` | Kayan pencere | O(n) | O(n) | Hareketli ortalama, dönemsel getiri |
 | `count_inversions_naive` (`kendall_tau_naive`) | Kaba kuvvet | O(n²) | O(n) | Kendall tau (`inversions.py`) |
@@ -65,6 +68,10 @@ Algoritma dosyalarında `sorted()`, `.sort()`, `bisect`, `numpy`, `pandas.rollin
 
 ![THYAO en kârlı aralık](results/grafikler/thyao_en_karli_aralik_tum_donem.png)
 
+**En fazla k işlem (dinamik programlama).** THYAO, USD bazında tüm dönem: k = 1 için %1023,16 (tek işlemli en kârlı aralıkla aynı), k = 2 için %5206,31, k = 3 için %18845,50, k = 5 için %60363,62 (`results/k_islem_THYAO_USD_ilk_son.csv`; 25 hisse için özet: `results/k_islem_ozet_USD_*.csv`). Bu sayılar geçmişe bakarak seçilmiş en iyi işlemlerdir, uygulanabilir bir strateji değildir.
+
+![THYAO en fazla k işlem](results/grafikler/thyao_k_islem.png)
+
 ## Veri
 
 - **Kaynak:** Yahoo Finance, `yfinance` kütüphanesi (`download_data.py`). 25 BIST hissesi (AKBNK, ARCLK, ASELS, BIMAS, EKGYO, ENKAI, EREGL, FROTO, GARAN, HALKB, ISCTR, KCHOL, KRDMD, PETKM, PGSUS, SAHOL, SISE, TAVHL, TCELL, THYAO, TOASO, TTKOM, TUPRS, VAKBN, YKBNK) ve USD/TRY kuru.
@@ -79,12 +86,13 @@ Algoritma dosyalarında `sorted()`, `.sort()`, `bisect`, `numpy`, `pandas.rollin
 
 ```
 max_subarray.py, sliding_window.py, inversions.py, sorting.py, searching.py   # algoritmalar
+k_transactions.py       # en fazla k işlem (dinamik programlama + geri izleme)
 data_loader.py          # temiz veriyi düz Python listesine çevirir, log getiri
 download_data.py        # Yahoo'dan indirme → data/raw
 clean_data.py           # temizlik → data/clean, results/veri_ozet.csv, veri_kontrol.txt
 make_benchmark_data.py  # bootstrap → data/benchmark
 check_data.py           # hızlı veri kontrolü (scipy ile Kendall karşılaştırması)
-analysis.py             # en kârlı aralıklar, hareketli ortalama raporu, benzerlik analizi
+analysis.py             # en kârlı aralıklar, hareketli ortalama raporu, benzerlik analizi, k işlem raporu
 main.py                 # metin menüsü
 benchmark.py            # süre ve bellek ölçümü → results/benchmark
 plots.py                # grafikler → results/grafikler, karmaşıklık tablosu
@@ -109,7 +117,9 @@ python3 -m venv .venv
 .venv/bin/python benchmark.py        # süre ve bellek ölçümü, yaklaşık 13 dakika sürer
 ```
 
-`main.py` menüsü: (1) tek hisse için en kârlı alım-satım aralığı (TL/USD, brute/divide/kadane veya üçü birden süreleriyle), (2) tüm hisseler için en kârlı aralıklar, (3) hareketli ortalama ve dönemsel getiri, (4) hisse benzerlik analizi, (5) tüm analizleri çalıştırıp kaydetme. Tarih boş bırakılırsa tüm veri kullanılır.
+`benchmark.py` içindeki `ONLY_GROUPS` listesi doluysa sadece o gruplar ölçülür ve sonuçlar mevcut `sure.csv` / `bellek.csv`'ye eklenir (önceden ölçülmüş satırlar korunur). Örnek: `.venv/bin/python -c "import benchmark; benchmark.ONLY_GROUPS = ['max_subarray', 'k_islem']; benchmark.main()"`.
+
+`main.py` menüsü: (1) tek hisse için en kârlı alım-satım aralığı (TL/USD, brute/divide/kadane/dp_table veya hepsi birden süreleriyle), (2) tüm hisseler için en kârlı aralıklar, (3) hareketli ortalama ve dönemsel getiri, (4) hisse benzerlik analizi, (5) tüm analizleri çalıştırıp kaydetme, (6) en fazla k işlemle en kârlı strateji. Tarih boş bırakılırsa tüm veri kullanılır.
 
 Not: `download_data.py` her çalıştırıldığında Yahoo'dan güncel veri indirir; yeni günler eklendiği için sonuçlar buradaki sayılardan biraz farklı çıkabilir. Yeni veriyle `run_all.py` çalıştırılırsa `data/benchmark` da yeniden üretilir; ölçümlerin bu girdilerle tutarlı olması için `benchmark.py` tekrar çalıştırılmalıdır.
 

@@ -3,6 +3,7 @@
 # - benchmark.py ayrı: uzun sürüyor (~13 dk); plots.py onun results/benchmark çıktılarını kullanır.
 # Çalıştırma: .venv/bin/python run_all.py
 
+import analysis
 import check_data
 import clean_data
 import main
@@ -29,7 +30,14 @@ def run_everything():
     main.run_all("2024-01-01", "2026-12-04", "USD")
 
     print()
-    print("===== 5) Grafikler =====")
+    print("===== 5) En fazla k işlem (dinamik programlama, USD) =====")
+    analysis.k_trades_report("THYAO", "", "", "USD")
+    analysis.k_trades_report("THYAO", "2024-01-01", "2026-12-04", "USD")
+    analysis.k_trades_summary("", "", "USD")
+    analysis.k_trades_summary("2024-01-01", "2026-12-04", "USD")
+
+    print()
+    print("===== 6) Grafikler =====")
     plots.main()
 
     print()

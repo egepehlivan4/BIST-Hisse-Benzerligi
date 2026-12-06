@@ -2,10 +2,11 @@ import datetime
 import time
 
 from analysis import best_trades_all, moving_average_report, similarity_all, slice_by_dates, period_label
+from analysis import k_trades_report
 from data_loader import TICKERS, load_stock
 from max_subarray import best_trade
 
-METHODS = ["brute", "divide", "kadane"]
+METHODS = ["brute", "divide", "kadane", "dp_table"]
 
 
 # Metnin 'YYYY-MM-DD' biçiminde GERÇEK bir tarih olup olmadığını kontrol eder (ör. 2024-02-31 geçersiz).
@@ -63,9 +64,9 @@ def option_single_trade():
     start = ask_date("Başlangıç tarihi")
     end = ask_date("Bitiş tarihi")
     currency = ask_currency()
-    method = input("Yöntem (brute/divide/kadane/hepsi): ").strip().lower()
+    method = input("Yöntem (brute/divide/kadane/dp_table/hepsi): ").strip().lower()
     if method != "hepsi" and method not in METHODS:
-        raise ValueError("Yöntem brute, divide, kadane veya hepsi olmalı")
+        raise ValueError("Yöntem brute, divide, kadane, dp_table veya hepsi olmalı")
 
     dates, prices = load_stock(ticker, currency)
     dates, prices = slice_by_dates(dates, prices, start, end)
@@ -160,6 +161,28 @@ def run_all(start, end, currency):
     similarity_all(start, end)
 
 
+# 6) En fazla k işlemle en kârlı strateji (dinamik programlama).
+def option_k_trades():
+    ticker = ask_ticker()
+    start = ask_date("Başlangıç tarihi")
+    end = ask_date("Bitiş tarihi")
+    currency = ask_currency()
+    text = input("En fazla işlem sayısı k (ör. 3): ").strip()
+    if not text.isdigit() or int(text) < 1:
+        raise ValueError("k pozitif bir tam sayı olmalı")
+    k = int(text)
+
+    results = k_trades_report(ticker, start, end, currency, [k])
+    result = results[0]
+    print()
+    print(ticker, currency, "en fazla", k, "işlem: toplam getiri",
+          format(result["toplam_getiri_orani"] * 100, ".2f") + "%", "|", result["islem_sayisi"], "işlem")
+    for t in range(result["islem_sayisi"]):
+        trade = result["islemler"][t]
+        print("  ", t + 1, ": alım", trade[0], format(trade[1], ".4f"), "| satım", trade[2], format(trade[3], ".4f"),
+              "| getiri", format(trade[4] * 100, ".2f") + "%")
+
+
 def option_run_all():
     start = ask_date("Başlangıç tarihi")
     end = ask_date("Bitiş tarihi")
@@ -175,6 +198,7 @@ def print_menu():
     print("3) Hareketli ortalama ve dönemsel getiri (tek hisse)")
     print("4) Hisse benzerlik analizi")
     print("5) Tüm analizleri çalıştır ve kaydet")
+    print("6) En fazla k işlemle en kârlı strateji")
     print("0) Çıkış")
 
 
@@ -196,8 +220,10 @@ def main():
                 option_similarity()
             elif choice == "5":
                 option_run_all()
+            elif choice == "6":
+                option_k_trades()
             else:
-                print("Geçersiz seçim, 0-5 arası bir sayı girin.")
+                print("Geçersiz seçim, 0-6 arası bir sayı girin.")
         except EOFError:
             # Girdi akışı kapandı (ör. Ctrl+D): döngüden çık
             print()
