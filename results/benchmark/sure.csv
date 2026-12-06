@@ -54,3 +54,13 @@ siralama,merge_sort,O(n log n),50000,62.8168,5,True
 siralama,quick_sort,"ortalama O(n log n), en kötü O(n²)",50000,22.6152,5,True
 arama,binary_search,O(log n) her arama,50000,0.988,5,True
 arama,linear_search,O(n) her arama,50000,343.3723,5,True
+max_subarray,dp_table,O(n),100,0.0122,5,True
+k_islem,k_trades,O(n·k),100,0.0554,5,True
+max_subarray,dp_table,O(n),1000,0.0802,5,True
+k_islem,k_trades,O(n·k),1000,0.4727,5,True
+max_subarray,dp_table,O(n),5000,0.3812,5,True
+k_islem,k_trades,O(n·k),5000,2.1423,5,True
+max_subarray,dp_table,O(n),10000,0.7528,5,True
+k_islem,k_trades,O(n·k),10000,4.4448,5,True
+max_subarray,dp_table,O(n),50000,3.9475,5,True
+k_islem,k_trades,O(n·k),50000,22.2727,5,True
