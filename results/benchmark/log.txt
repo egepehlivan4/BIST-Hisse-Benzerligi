@@ -1,0 +1,150 @@
+
+--- Süre ölçümü, n = 100 ---
+   brute : 0.097 ms ( 5 tekrar )
+   divide : 0.052 ms ( 5 tekrar )
+   kadane : 0.004 ms ( 5 tekrar )
+   ma_naive : 0.033 ms ( 5 tekrar )
+   ma_sliding : 0.004 ms ( 5 tekrar )
+   kendall_naive : 0.178 ms ( 5 tekrar )
+   kendall_merge : 0.137 ms ( 5 tekrar )
+   merge_sort : 0.061 ms ( 5 tekrar )
+   quick_sort : 0.056 ms ( 5 tekrar )
+   binary_search : 0.378 ms ( 5 tekrar )
+   linear_search : 0.714 ms ( 5 tekrar )
+
+--- Süre ölçümü, n = 1000 ---
+   brute : 10.039 ms ( 5 tekrar )
+   divide : 0.645 ms ( 5 tekrar )
+   kadane : 0.028 ms ( 5 tekrar )
+   ma_naive : 0.742 ms ( 5 tekrar )
+   ma_sliding : 0.041 ms ( 5 tekrar )
+   kendall_naive : 12.382 ms ( 5 tekrar )
+   kendall_merge : 1.769 ms ( 5 tekrar )
+   merge_sort : 0.783 ms ( 5 tekrar )
+   quick_sort : 0.545 ms ( 5 tekrar )
+   binary_search : 0.572 ms ( 5 tekrar )
+   linear_search : 6.390 ms ( 5 tekrar )
+
+--- Süre ölçümü, n = 5000 ---
+   brute : 250.812 ms ( 5 tekrar )
+   divide : 3.819 ms ( 5 tekrar )
+   kadane : 0.140 ms ( 5 tekrar )
+   ma_naive : 4.227 ms ( 5 tekrar )
+   ma_sliding : 0.208 ms ( 5 tekrar )
+   kendall_naive : 305.040 ms ( 5 tekrar )
+   kendall_merge : 11.038 ms ( 5 tekrar )
+   merge_sort : 4.738 ms ( 5 tekrar )
+   quick_sort : 3.060 ms ( 5 tekrar )
+   binary_search : 0.746 ms ( 5 tekrar )
+   linear_search : 34.483 ms ( 5 tekrar )
+
+--- Süre ölçümü, n = 10000 ---
+   brute : 981.076 ms ( 5 tekrar )
+   divide : 7.514 ms ( 5 tekrar )
+   kadane : 0.275 ms ( 5 tekrar )
+   ma_naive : 8.628 ms ( 5 tekrar )
+   ma_sliding : 0.381 ms ( 5 tekrar )
+   kendall_naive : 1252.059 ms ( 3 tekrar )
+   kendall_merge : 23.718 ms ( 5 tekrar )
+   merge_sort : 10.730 ms ( 5 tekrar )
+   quick_sort : 5.261 ms ( 5 tekrar )
+   binary_search : 0.766 ms ( 5 tekrar )
+   linear_search : 69.727 ms ( 5 tekrar )
+
+--- Süre ölçümü, n = 50000 ---
+   brute : 24928.398 ms ( 3 tekrar )
+   divide : 41.117 ms ( 5 tekrar )
+   kadane : 1.459 ms ( 5 tekrar )
+   ma_naive : 43.619 ms ( 5 tekrar )
+   ma_sliding : 2.037 ms ( 5 tekrar )
+   kendall_naive : 31648.617 ms ( 1 tekrar )
+   kendall_merge : 137.266 ms ( 5 tekrar )
+   merge_sort : 62.817 ms ( 5 tekrar )
+   quick_sort : 22.615 ms ( 5 tekrar )
+   binary_search : 0.988 ms ( 5 tekrar )
+   linear_search : 343.372 ms ( 5 tekrar )
+
+--- Bellek ölçümü, n = 100 ---
+   brute : 0.20 KB
+   divide : 0.80 KB
+   kadane : 0.13 KB
+   ma_naive : 1.78 KB
+   ma_sliding : 1.72 KB
+   kendall_naive : 8.93 KB
+   kendall_merge : 9.00 KB
+   merge_sort : 2.56 KB
+   quick_sort : 6.26 KB
+   binary_search : 0.11 KB
+   linear_search : 0.16 KB
+
+--- Bellek ölçümü, n = 1000 ---
+   brute : 0.35 KB
+   divide : 2.30 KB
+   kadane : 0.20 KB
+   ma_naive : 30.16 KB
+   ma_sliding : 30.06 KB
+   kendall_naive : 81.78 KB
+   kendall_merge : 81.78 KB
+   merge_sort : 17.99 KB
+   quick_sort : 51.51 KB
+   binary_search : 0.27 KB
+   linear_search : 0.22 KB
+
+--- Bellek ölçümü, n = 5000 ---
+   brute : 0.35 KB
+   divide : 2.82 KB
+   kadane : 0.20 KB
+   ma_naive : 157.16 KB
+   ma_sliding : 157.06 KB
+   kendall_naive : 397.79 KB
+   kendall_merge : 397.79 KB
+   merge_sort : 83.40 KB
+   quick_sort : 205.94 KB
+   binary_search : 0.27 KB
+   linear_search : 0.22 KB
+
+--- Bellek ölçümü, n = 10000 ---
+   brute : 0.35 KB
+   divide : 3.03 KB
+   kadane : 0.20 KB
+   ma_naive : 316.62 KB
+   ma_sliding : 316.53 KB
+   kendall_naive : 798.00 KB
+   kendall_merge : 798.00 KB
+   merge_sort : 166.52 KB
+   quick_sort : 435.30 KB
+   binary_search : 0.27 KB
+   linear_search : 0.22 KB
+
+--- Bellek ölçümü, n = 50000 ---
+   brute : 0.35 KB
+   divide : 3.48 KB
+   kadane : 0.20 KB
+   ma_naive : 1604.91 KB
+   ma_sliding : 1604.81 KB
+   kendall_naive : 4038.06 KB
+   kendall_merge : 4038.06 KB
+   merge_sort : 863.59 KB
+   quick_sort : 2045.94 KB
+   binary_search : 0.27 KB
+   linear_search : 0.22 KB
+
+--- k deneyi, n = 10000 ---
+   ma_naive k = 10 : 2.354 ms
+   ma_sliding k = 10 : 0.403 ms
+   ma_naive k = 50 : 8.694 ms
+   ma_sliding k = 50 : 0.400 ms
+   ma_naive k = 200 : 31.975 ms
+   ma_sliding k = 200 : 0.400 ms
+   ma_naive k = 1000 : 143.178 ms
+   ma_sliding k = 1000 : 0.381 ms
+
+--- Girdi deneyi, n = 10000 ---
+   merge_sort rastgele : 11.175 ms
+   quick_sort rastgele : 5.417 ms
+   merge_sort sirali : 8.916 ms
+   quick_sort sirali : 4.798 ms
+   merge_sort ters_sirali : 9.211 ms
+   quick_sort ters_sirali : 4.923 ms
+
+Bitti. Toplam süre: 13.0 dakika. Sonuçlar: results/benchmark/

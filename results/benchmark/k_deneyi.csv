@@ -1,0 +1,9 @@
+algoritma,n,k,sure_ms
+ma_naive,10000,10,2.354
+ma_sliding,10000,10,0.4034
+ma_naive,10000,50,8.6936
+ma_sliding,10000,50,0.3996
+ma_naive,10000,200,31.9747
+ma_sliding,10000,200,0.4
+ma_naive,10000,1000,143.1784
+ma_sliding,10000,1000,0.3813

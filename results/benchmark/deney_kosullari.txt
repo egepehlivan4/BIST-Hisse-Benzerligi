@@ -1,0 +1,21 @@
+Deney koşulları
+
+Tarih-saat: 2026-12-06 17:52:39
+İşletim sistemi: macOS-27.0.1-arm64-arm-64bit-Mach-O
+İşlemci: arm (arm64)
+Python sürümü: 3.13.4 (CPython)
+
+Süre ölçümü: time.perf_counter. Her ölçümde çöp toplayıcı kapalı (gc.disable), ölçüm sonrası açık.
+Tekrar kuralı: ilk çalıştırma 1 sn'den kısaysa 5 tekrar, 1-30 sn arasıysa 3 tekrar, 30 sn'den uzunsa 1 tekrar;
+raporlanan süre tekrarların medyanıdır (medyan, projenin merge_sort'u ile bulundu).
+Bellek ölçümü: tracemalloc, süre ölçümünden ayrı bir çalıştırmada; her algoritma ve boyut için tek çalıştırma,
+get_traced_memory() peak değeri (KB). Girdi listeleri tracemalloc.start()'tan önce oluşturuldu,
+yani sadece algoritmanın ek belleği ölçüldü.
+
+Veri: THYAO ve GARAN'ın ortak işlem günlerindeki gerçek günlük log getirilerinden bootstrap
+(iadeli rastgele gün seçimi, random.seed(42)); aynı gün iki hisse için birlikte alındı.
+Boyutlar: [100, 1000, 5000, 10000, 50000]. Hareketli ortalamada k = 50.
+Arama: 0..n-1 sıralı tam sayı listesinde seed 42 ile seçilen 1000 hedef, toplam süre.
+50.000'de O(n²) ölçümler: yapıldı
+
+Toplam çalışma süresi: 13.0 dakika
