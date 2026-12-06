@@ -1,0 +1,79 @@
+
+--- Süre ölçümü, n = 100 ---
+   brute : zaten ölçülmüş, eski satır korundu
+   divide : zaten ölçülmüş, eski satır korundu
+   kadane : zaten ölçülmüş, eski satır korundu
+   dp_table : 0.012 ms ( 5 tekrar )
+   k_trades : 0.055 ms ( 5 tekrar )
+
+--- Süre ölçümü, n = 1000 ---
+   brute : zaten ölçülmüş, eski satır korundu
+   divide : zaten ölçülmüş, eski satır korundu
+   kadane : zaten ölçülmüş, eski satır korundu
+   dp_table : 0.080 ms ( 5 tekrar )
+   k_trades : 0.473 ms ( 5 tekrar )
+
+--- Süre ölçümü, n = 5000 ---
+   brute : zaten ölçülmüş, eski satır korundu
+   divide : zaten ölçülmüş, eski satır korundu
+   kadane : zaten ölçülmüş, eski satır korundu
+   dp_table : 0.381 ms ( 5 tekrar )
+   k_trades : 2.142 ms ( 5 tekrar )
+
+--- Süre ölçümü, n = 10000 ---
+   brute : zaten ölçülmüş, eski satır korundu
+   divide : zaten ölçülmüş, eski satır korundu
+   kadane : zaten ölçülmüş, eski satır korundu
+   dp_table : 0.753 ms ( 5 tekrar )
+   k_trades : 4.445 ms ( 5 tekrar )
+
+--- Süre ölçümü, n = 50000 ---
+   brute : zaten ölçülmüş, eski satır korundu
+   divide : zaten ölçülmüş, eski satır korundu
+   kadane : zaten ölçülmüş, eski satır korundu
+   dp_table : 3.948 ms ( 5 tekrar )
+   k_trades : 22.273 ms ( 5 tekrar )
+
+--- Bellek ölçümü, n = 100 ---
+   brute : zaten ölçülmüş, eski satır korundu
+   divide : zaten ölçülmüş, eski satır korundu
+   kadane : zaten ölçülmüş, eski satır korundu
+   dp_table : 4.13 KB
+   k_trades : 17.92 KB
+
+--- Bellek ölçümü, n = 1000 ---
+   brute : zaten ölçülmüş, eski satır korundu
+   divide : zaten ölçülmüş, eski satır korundu
+   kadane : zaten ölçülmüş, eski satır korundu
+   dp_table : 40.82 KB
+   k_trades : 139.75 KB
+
+--- Bellek ölçümü, n = 5000 ---
+   brute : zaten ölçülmüş, eski satır korundu
+   divide : zaten ölçülmüş, eski satır korundu
+   kadane : zaten ölçülmüş, eski satır korundu
+   dp_table : 199.07 KB
+   k_trades : 667.34 KB
+
+--- Bellek ölçümü, n = 10000 ---
+   brute : zaten ölçülmüş, eski satır korundu
+   divide : zaten ölçülmüş, eski satır korundu
+   kadane : zaten ölçülmüş, eski satır korundu
+   dp_table : 400.82 KB
+   k_trades : 1344.04 KB
+
+--- Bellek ölçümü, n = 50000 ---
+   brute : zaten ölçülmüş, eski satır korundu
+   divide : zaten ölçülmüş, eski satır korundu
+   kadane : zaten ölçülmüş, eski satır korundu
+   dp_table : 2039.88 KB
+   k_trades : 6654.04 KB
+
+--- k işlem deneyi, n = 10000 ---
+   k_trades k = 1 : 1.243 ms
+   k_trades k = 2 : 2.033 ms
+   k_trades k = 5 : 4.486 ms
+   k_trades k = 10 : 8.714 ms
+   k_trades k = 20 : 17.042 ms
+
+Bitti. Toplam süre: 0.5 dakika. Sonuçlar: results/benchmark/

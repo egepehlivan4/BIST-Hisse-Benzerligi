@@ -39,6 +39,10 @@ Algoritma dosyalarında `sorted()`, `.sort()`, `bisect`, `numpy`, `pandas.rollin
 
 **Ölçeklenebilirlik.** 50.000 elemanlı girdide max subarray için kaba kuvvet **24,9 saniye**, Kadane **1,46 milisaniye** sürdü: yaklaşık **17.000 kat** fark. Kendall tau'da naive yöntem 31,6 s, merge tabanlı yöntem 0,14 s (230 kat).
 
+**Dinamik programlama.** Açık DP tablosu (`dp_table`) n = 50.000'de 3,95 ms sürdü ve 2.040 KB ek bellek kullandı; aynı bağıntının yer optimizasyonlu hali Kadane 1,46 ms ve 0,2 KB. Fark, `dp` ve `start` listelerinin O(n) belleğinden geliyor. En fazla k işlem (`k_trades`, k = 5) n = 50.000'de 22,3 ms ve 6.654 KB; n = 10.000 sabitken k = 1, 2, 5, 10, 20 için süre 1,2 / 2,0 / 4,5 / 8,7 / 17,0 ms, yani k ile doğrusal büyüyor (O(n·k)).
+
+![En fazla k işlem: k'nın etkisi](results/grafikler/k_islem_deneyi.png)
+
 **Teorik ve deneysel karmaşıklık** (log(süre)–log(n) en küçük kareler eğimi, n = 1.000…50.000; tam tablo: [`results/karmasiklik_karsilastirma.md`](results/karmasiklik_karsilastirma.md)):
 
 | Algoritma | Teorik | Beklenen eğim | Deneysel eğim | Uyumlu | n = 50.000 süre (ms) |
@@ -54,6 +58,8 @@ Algoritma dosyalarında `sorted()`, `.sort()`, `bisect`, `numpy`, `pandas.rollin
 | quick_sort | ort. O(n log n) | 1.11 | 0.95 | Kısmen* | 22.6 |
 | binary_search (1000 arama) | O(log n) | 0.11 | 0.14 | Evet | 1.0 |
 | linear_search (1000 arama) | O(n) | 1.00 | 1.02 | Evet | 343.4 |
+| dp_table | O(n) | 1.00 | 1.00 | Evet | 3.9 |
+| k_trades (k = 5) | O(n·k) | 1.00 | 0.99 | Evet | 22.3 |
 
 \* 3 yollu bölme eşit elemanları tek adımda ayırdığı için tekrarlı veride süre O(n log d) olur (d = farklı değer sayısı; 50.000'lik bootstrap verisinde 3.962).
 
@@ -129,7 +135,8 @@ Not: `download_data.py` her çalıştırıldığında Yahoo'dan güncel veri ind
 - **Süre:** `time.perf_counter`; ölçüm sırasında çöp toplayıcı kapalı (`gc.disable`). İlk çalıştırma 1 s'den kısaysa 5, 1–30 s ise 3, 30 s'den uzunsa 1 tekrar; raporlanan değer tekrarların medyanı.
 - **Bellek:** `tracemalloc` ile, süre ölçümünden ayrı bir çalıştırmada; girdi listeleri ölçüm başlamadan oluşturuldu, yani yalnızca algoritmanın ek belleği (peak) ölçüldü.
 - Hareketli ortalamada k = 50; aramada 0…n−1 sıralı listede seed 42 ile seçilen 1.000 hedef.
-- Ayrıntılar: [`results/benchmark/deney_kosullari.txt`](results/benchmark/deney_kosullari.txt).
+- `dp_table` ve `k_trades` sonradan ayrı bir kısmi çalıştırmayla (`ONLY_GROUPS = ['max_subarray', 'k_islem']`) aynı makinede ve aynı kurallarla ölçüldü; önceki satırlar korundu. En fazla k işlemde k = 5; k deneyinde n = 10.000.
+- Ayrıntılar: [`results/benchmark/deney_kosullari.txt`](results/benchmark/deney_kosullari.txt), [`deney_kosullari_max_subarray_k_islem.txt`](results/benchmark/deney_kosullari_max_subarray_k_islem.txt).
 
 ## Sınırlılıklar
 

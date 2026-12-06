@@ -54,3 +54,13 @@ siralama,merge_sort,O(n),50000,863.59
 siralama,quick_sort,ortalama O(n) (liste tabanlı versiyon ek liste oluşturuyor),50000,2045.94
 arama,binary_search,O(1),50000,0.27
 arama,linear_search,O(1),50000,0.22
+max_subarray,dp_table,O(n),100,4.13
+k_islem,k_trades,O(n·k),100,17.92
+max_subarray,dp_table,O(n),1000,40.82
+k_islem,k_trades,O(n·k),1000,139.75
+max_subarray,dp_table,O(n),5000,199.07
+k_islem,k_trades,O(n·k),5000,667.34
+max_subarray,dp_table,O(n),10000,400.82
+k_islem,k_trades,O(n·k),10000,1344.04
+max_subarray,dp_table,O(n),50000,2039.88
+k_islem,k_trades,O(n·k),50000,6654.04
