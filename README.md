@@ -104,7 +104,13 @@ benchmark.py            # süre ve bellek ölçümü → results/benchmark
 plots.py                # grafikler → results/grafikler, karmaşıklık tablosu
 run_all.py              # indirme ve benchmark hariç tüm adımlar
 sanity_checks.py        # veri ve sonuç tutarlılık kontrolleri
-test_algorithms.py      # pytest testleri
+test_algorithms.py      # pytest testleri: algoritmalar (23 test)
+test_viz_steps.py       # pytest testleri: viz_steps sonuçları gerçek fonksiyonlarla aynı mı (10 test)
+app.py                  # web arayüzü ana sayfası (Streamlit), sayfa menüsü
+pages/                  # web arayüzü sayfaları: Algoritma Laboratuvarı, En Kârlı Aralık, Hisse Benzerliği, Performans
+viz_steps.py            # algoritmaların adım kaydeden sürümleri (Laboratuvar için)
+ui_common.py            # sayfaların ortak yardımcıları (önbellekli veri okuma, Türkçe sayı biçimi, fiyat grafiği)
+.streamlit/config.toml  # Streamlit ayarı (sunum görünümü: Deploy düğmesi gizli)
 REQUIREMENTS_CHECK.md   # ders gerekliliklerinin kontrolü
 data/benchmark/         # benchmark girdileri (n_100 … n_50000)
 results/                # CSV sonuçlar, benchmark ölçümleri, grafikler
@@ -118,7 +124,8 @@ python3 -m venv .venv
 .venv/bin/python download_data.py    # Yahoo'dan veriyi indirir (internet gerekir) → data/raw
 .venv/bin/python run_all.py          # temizlik → benchmark verisi → kontrol → analizler → grafikler
 .venv/bin/python sanity_checks.py    # tutarlılık kontrolleri (GEÇTİ/KALDI)
-.venv/bin/pytest -q                  # algoritma testleri
+.venv/bin/pytest -q                  # tüm testler (33: 23 algoritma + 10 görselleştirme)
+.venv/bin/streamlit run app.py       # web arayüzü → http://localhost:8501
 .venv/bin/python main.py             # etkileşimli menü
 .venv/bin/python benchmark.py        # süre ve bellek ölçümü, yaklaşık 13 dakika sürer
 ```
@@ -128,6 +135,18 @@ python3 -m venv .venv
 `main.py` menüsü: (1) tek hisse için en kârlı alım-satım aralığı (TL/USD, brute/divide/kadane/dp_table veya hepsi birden süreleriyle), (2) tüm hisseler için en kârlı aralıklar, (3) hareketli ortalama ve dönemsel getiri, (4) hisse benzerlik analizi, (5) tüm analizleri çalıştırıp kaydetme, (6) en fazla k işlemle en kârlı strateji. Tarih boş bırakılırsa tüm veri kullanılır.
 
 Not: `download_data.py` her çalıştırıldığında Yahoo'dan güncel veri indirir; yeni günler eklendiği için sonuçlar buradaki sayılardan biraz farklı çıkabilir. Yeni veriyle `run_all.py` çalıştırılırsa `data/benchmark` da yeniden üretilir; ölçümlerin bu girdilerle tutarlı olması için `benchmark.py` tekrar çalıştırılmalıdır.
+
+## Web Arayüzü
+
+Hocamızın ek isteği üzerine algoritmaların çalışması bir web arayüzünde (Streamlit) gösteriliyor. Açmak için `.venv/bin/streamlit run app.py` çalıştırıp tarayıcıda http://localhost:8501 adresine gidin; durdurmak için terminalde Ctrl+C.
+
+- **Ana Sayfa:** proje özeti, 13 algoritmanın yaklaşım ve karmaşıklık tablosu, kullanım notu.
+- **Algoritma Laboratuvarı:** 9 algoritmayı (Kadane, kaba kuvvet, böl ve yönet, DP tablosu, kayan pencere, merge ile ters çift sayımı, quick sort, binary search, en fazla k işlem) elle girilen, rastgele üretilen veya gerçek hisse verisinden alınan küçük bir girdi üzerinde ileri/geri veya otomatik oynatarak adım adım izletir; dizi kutular halinde, değişkenler ve DP tabloları her adımda güncellenir.
+- **En Kârlı Aralık:** seçilen hisse, tarih aralığı ve para birimi için dört max subarray yöntemini süreleriyle karşılaştırır, en kârlı aralığı hareketli ortalamalı fiyat grafiğinde gösterir; en fazla k işlem ve 25 hissenin tablosu da bu sayfada.
+- **Hisse Benzerliği:** iki hisse için Kendall tau'yu merge ve naive yöntemle hesaplayıp karşılaştırır; 25×25 benzerlik ısı haritası ve en çok / en az benzeyen çiftleri gösterir.
+- **Performans:** benchmark sonuçlarının log-log süre ve bellek grafikleri (teorik eğrilerle), karmaşıklık tablosu ve seçilen grup için bu bilgisayarda canlı süre ölçümü.
+
+Laboratuvarda gösterilen kod, algoritma dosyalarındaki **gerçek kaynak koddur** (`inspect.getsourcelines`); çalışan satır, satır metni aranarak bulunur ve gerçek satır numarasıyla vurgulanır. Adımları kaydeden `viz_steps.py` fonksiyonlarının sonuçları `test_viz_steps.py`'de 200'er rastgele girdide gerçek fonksiyonların sonuçlarıyla karşılaştırılır. Arayüz `results/` klasörüne dosya yazmaz (`best_trades_all` ve `similarity_all` `save=False` ile çağrılır).
 
 ## Deney koşulları
 
