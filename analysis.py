@@ -87,9 +87,10 @@ def pad_front(values, count):
 
 
 # Her hisse için en kârlı alım-satım aralığı (kadane), brute ve divide ile kontrol.
-# Sonuçlar getiriye göre büyükten küçüğe sıralanır ve CSV'ye yazılır.
+# Sonuçlar getiriye göre büyükten küçüğe sıralanır; save=True ise CSV'ye de yazılır
+# (web arayüzü save=False ile çağırır, results/ değişmez).
 # Zaman: O(H·n²) (kontrol için brute çalıştığı için; H = hisse sayısı)  Bellek: O(n)
-def best_trades_all(start, end, currency):
+def best_trades_all(start, end, currency, save=True):
     items = []
     for ticker in TICKERS:
         dates, prices = load_stock(ticker, currency)
@@ -134,10 +135,11 @@ def best_trades_all(start, end, currency):
     for item in sorted_items:
         rows.append(item[0])
 
-    os.makedirs(RESULTS_DIR, exist_ok=True)
-    file_name = "en_karli_araliklar_" + currency + "_" + period_label(start, end) + ".csv"
-    pd.DataFrame(rows).to_csv(os.path.join(RESULTS_DIR, file_name), index=False)
-    print("Kaydedildi: results/" + file_name)
+    if save:
+        os.makedirs(RESULTS_DIR, exist_ok=True)
+        file_name = "en_karli_araliklar_" + currency + "_" + period_label(start, end) + ".csv"
+        pd.DataFrame(rows).to_csv(os.path.join(RESULTS_DIR, file_name), index=False)
+        print("Kaydedildi: results/" + file_name)
     return rows
 
 
@@ -272,10 +274,10 @@ def moving_average_report(ticker, start, end, currency):
     return table, all_ok
 
 
-# Tüm hisse çiftleri için Kendall tau ve benzerlik skoru; çiftler ve hisse ortalamaları CSV'ye yazılır.
-# Dönüş: {"pairs", "averages", "naive_ok", "sort_ok"}
+# Tüm hisse çiftleri için Kendall tau ve benzerlik skoru; save=True ise çiftler ve hisse ortalamaları
+# CSV'ye yazılır (web arayüzü save=False ile çağırır). Dönüş: {"pairs", "averages", "naive_ok", "sort_ok"}
 # Zaman: O(Ç·n log n) (Ç = çift sayısı) + ilk 10 çift için O(n²)  Bellek: O(n + Ç)
-def similarity_all(start, end):
+def similarity_all(start, end, save=True):
     pair_items = []
     naive_ok = True
     checked = 0
@@ -329,11 +331,14 @@ def similarity_all(start, end):
 
     average_rows = average_similarity(pair_rows)
 
-    os.makedirs(RESULTS_DIR, exist_ok=True)
-    label = period_label(start, end)
-    pd.DataFrame(pair_rows).to_csv(os.path.join(RESULTS_DIR, "benzerlik_ciftleri_" + label + ".csv"), index=False)
-    pd.DataFrame(average_rows).to_csv(os.path.join(RESULTS_DIR, "hisse_ortalama_benzerlik_" + label + ".csv"), index=False)
-    print("Kaydedildi: results/benzerlik_ciftleri_" + label + ".csv, results/hisse_ortalama_benzerlik_" + label + ".csv")
+    if save:
+        os.makedirs(RESULTS_DIR, exist_ok=True)
+        label = period_label(start, end)
+        pd.DataFrame(pair_rows).to_csv(os.path.join(RESULTS_DIR, "benzerlik_ciftleri_" + label + ".csv"), index=False)
+        pd.DataFrame(average_rows).to_csv(os.path.join(RESULTS_DIR, "hisse_ortalama_benzerlik_" + label + ".csv"),
+                                          index=False)
+        print("Kaydedildi: results/benzerlik_ciftleri_" + label + ".csv, results/hisse_ortalama_benzerlik_" + label
+              + ".csv")
 
     print_similarity_summary(pair_rows, average_rows)
     print("Kontrol - naive/merge inversion (ilk", checked, "çift):", "GEÇTİ" if naive_ok else "KALDI")
