@@ -117,9 +117,11 @@ names = group[2]
 
 col1, col2 = st.columns(2)
 col1.markdown("**Süre (log-log)** · kesikli: teorik eğri, n = 1000'e ölçekli")
-col1.plotly_chart(log_log_figure(time_table, names, "sure_ms", "süre (ms)", True), width="stretch")
+col1.plotly_chart(log_log_figure(time_table, names, "sure_ms", "süre (ms)", True), width="stretch",
+                     key="grafik_sure")
 col2.markdown("**Bellek (log-log)** · tracemalloc peak")
-col2.plotly_chart(log_log_figure(memory_table, names, "peak_kb", "ek bellek (KB)", False), width="stretch")
+col2.plotly_chart(log_log_figure(memory_table, names, "peak_kb", "ek bellek (KB)", False), width="stretch",
+                     key="grafik_bellek")
 
 complexity_path = os.path.join(RESULTS_DIR, "karmasiklik_karsilastirma.csv")
 if os.path.exists(complexity_path):
@@ -173,7 +175,7 @@ if st.button("Çalıştır"):
     bars.update_layout(height=360, showlegend=False, yaxis_title="süre (ms, log)", separators=PLOTLY_SEPARATORS,
                        margin={"l": 10, "r": 10, "t": 50, "b": 10})
     bars.update_yaxes(type="log")
-    st.plotly_chart(bars, width="stretch")
+    st.plotly_chart(bars, width="stretch", key="grafik_cubuk")
     if len(rows) == 1:
         st.info("Bu grupta tek yöntem var, karşılaştırılacak sonuç yok.")
     elif all_same:
@@ -187,11 +189,11 @@ col1, col2, col3 = st.columns(3)
 k_table = read_result("k_deneyi.csv")
 if k_table is not None:
     col1.markdown("**Pencere boyutu k** (naive O(n·k), sliding O(n))")
-    col1.plotly_chart(experiment_figure(k_table, "k", "k"), width="stretch")
+    col1.plotly_chart(experiment_figure(k_table, "k", "k"), width="stretch", key="grafik_pencere_k")
 k_trades_table = read_result("k_islem_deneyi.csv")
 if k_trades_table is not None:
     col2.markdown("**İşlem sayısı k** (best_k_trades O(n·k))")
-    col2.plotly_chart(experiment_figure(k_trades_table, "k", "k"), width="stretch")
+    col2.plotly_chart(experiment_figure(k_trades_table, "k", "k"), width="stretch", key="grafik_islem_k")
 input_table = read_result("girdi_deneyi.csv")
 if input_table is not None:
     col3.markdown("**Girdi tipi** (merge / quick sort)")
@@ -201,4 +203,4 @@ if input_table is not None:
         input_figure.add_trace(go.Bar(x=part["girdi_tipi"], y=part["sure_ms"], name=name, marker_color=COLORS[name]))
     input_figure.update_layout(height=340, barmode="group", yaxis_title="süre (ms)", separators=PLOTLY_SEPARATORS,
                                margin={"l": 10, "r": 10, "t": 30, "b": 10})
-    col3.plotly_chart(input_figure, width="stretch")
+    col3.plotly_chart(input_figure, width="stretch", key="grafik_girdi")

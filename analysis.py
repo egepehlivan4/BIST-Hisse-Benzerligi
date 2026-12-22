@@ -145,9 +145,9 @@ def best_trades_all(start, end, currency, save=True):
 
 # Tek hisse için her k değerinde "en fazla k işlem" stratejisi: toplam getiri ve işlemler.
 # Her işlem bir satır; kârlı işlem yoksa o k için işlem bilgisi boş tek satır yazılır.
-# Dosya: results/k_islem_{hisse}_{para}_{dönem}.csv
+# Dosya: results/k_islem_{hisse}_{para}_{dönem}.csv (save=True ise; main.py 6. seçenek save=False ile çağırır)
 # Zaman: O(n·K) (K = k_list'teki k'ların toplamı)  Bellek: O(n·k_max)
-def k_trades_report(ticker, start, end, currency, k_list=[1, 2, 3, 5, 10]):
+def k_trades_report(ticker, start, end, currency, k_list=[1, 2, 3, 5, 10], save=True):
     dates, prices = load_stock(ticker, currency)
     dates, prices = slice_by_dates(dates, prices, start, end)
     if len(prices) < 2:
@@ -177,10 +177,11 @@ def k_trades_report(ticker, start, end, currency, k_list=[1, 2, 3, 5, 10]):
                 "getiri_yuzde": round(trade[4] * 100, 2),
             })
 
-    os.makedirs(RESULTS_DIR, exist_ok=True)
-    file_name = "k_islem_" + ticker + "_" + currency + "_" + period_label(start, end) + ".csv"
-    pd.DataFrame(rows).to_csv(os.path.join(RESULTS_DIR, file_name), index=False)
-    print("Kaydedildi: results/" + file_name)
+    if save:
+        os.makedirs(RESULTS_DIR, exist_ok=True)
+        file_name = "k_islem_" + ticker + "_" + currency + "_" + period_label(start, end) + ".csv"
+        pd.DataFrame(rows).to_csv(os.path.join(RESULTS_DIR, file_name), index=False)
+        print("Kaydedildi: results/" + file_name)
     return results
 
 

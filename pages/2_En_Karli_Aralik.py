@@ -116,7 +116,7 @@ if first_result["karli"]:
                          first_result["satim_fiyati"], first_result["getiri_orani"])])
 else:
     st.info("Bu aralıkta kârlı işlem yok (fiyat sürekli düşmüş).")
-st.plotly_chart(figure, width="stretch")
+st.plotly_chart(figure, width="stretch", key="grafik_tek_islem")
 
 # ---------- En fazla k işlem ----------
 st.subheader("En fazla k işlem", anchor=False)
@@ -138,7 +138,7 @@ else:
 
 k_figure = price_figure(dates, prices, ma_lines, currency)
 add_trades(k_figure, k_result["islemler"])
-st.plotly_chart(k_figure, width="stretch")
+st.plotly_chart(k_figure, width="stretch", key="grafik_k_islem")
 
 # k = 1 sonucu tek işlemli Kadane ile aynı olmalı
 k1_rate = best_k_trades(prices, dates, 1)["toplam_getiri_orani"]

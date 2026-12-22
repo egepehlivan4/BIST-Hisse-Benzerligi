@@ -168,11 +168,20 @@ def option_k_trades():
     end = ask_date("Bitiş tarihi")
     currency = ask_currency()
     text = input("En fazla işlem sayısı k (ör. 3): ").strip()
-    if not text.isdigit() or int(text) < 1:
+    if not text.isdigit():
         raise ValueError("k pozitif bir tam sayı olmalı")
     k = int(text)
 
-    results = k_trades_report(ticker, start, end, currency, [k])
+    # k, 1 ile gün sayısının yarısı arasında olmalı (bir işlem en az 2 gün sürer)
+    dates, prices = load_stock(ticker, currency)
+    dates, prices = slice_by_dates(dates, prices, start, end)
+    max_k = len(prices) // 2
+    if k < 1 or k > max_k:
+        print("Uyarı: k, 1 ile", max_k, "arasında olmalı (aralıkta", len(prices), "gün var). Hesaplama yapılmadı.")
+        return
+
+    # save=False: sonuç sadece ekrana yazılır, results/ altındaki CSV değişmez
+    results = k_trades_report(ticker, start, end, currency, [k], save=False)
     result = results[0]
     print()
     print(ticker, currency, "en fazla", k, "işlem: toplam getiri",
