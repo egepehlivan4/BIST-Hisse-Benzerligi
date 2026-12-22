@@ -4,7 +4,7 @@
 **Öğretim üyesi:** Doç. Dr. Adem Tekerek\
 **Yazar:** Ege Pehlivan
 
-Borsa İstanbul'daki (BIST) 25 büyük hissenin 2010–2026 günlük fiyatları üzerinde, ders kapsamındaki algoritmaları **hazır fonksiyon kullanmadan** kodlayıp hem gerçek veriye uyguladık hem de 100 ile 50.000 arasındaki boyutlarda süre ve bellek açısından karşılaştırdık.
+Borsa İstanbul'daki (BIST) 25 büyük hissenin 2010–2026 günlük fiyatları üzerinde, ders kapsamındaki algoritmaları **hazır fonksiyon kullanmadan** kodlayıp hem gerçek veriye uyguladım hem de 100 ile 50.000 arasındaki boyutlarda süre ve bellek açısından karşılaştırdım.
 
 ## Problem
 
