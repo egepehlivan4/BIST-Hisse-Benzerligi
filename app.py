@@ -27,10 +27,10 @@ def home_page():
     st.title("📈 BIST Hisse Serilerinde Algoritma Analizi", anchor=False)
     st.markdown(
         "BMT317 Algoritmalar dönem projesi. Borsa İstanbul'daki 25 büyük hissenin 2010–2026 günlük fiyatları "
-        "üzerinde ders kapsamındaki algoritmaları **hazır fonksiyon kullanmadan** kodladık. "
+        "üzerinde ders kapsamındaki algoritmaları **hazır fonksiyon kullanmadan** kodladım. "
         "En kârlı alım-satım aralığı (max subarray), en fazla k işlemle en iyi strateji (DP), hareketli ortalama "
-        "(kayan pencere) ve hisse benzerliği (Kendall tau, ters çift sayımı) problemlerini çözdük. "
-        "Algoritmaları hem gerçek veriye uyguladık hem de süre ve bellek açısından karşılaştırdık."
+        "(kayan pencere) ve hisse benzerliği (Kendall tau, ters çift sayımı) problemlerini çözdüm. "
+        "Algoritmaları hem gerçek veriye uyguladık hem de süre ve bellek açısından karşılaştırdım."
     )
 
     st.subheader("Algoritmalar", anchor=False)
