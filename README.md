@@ -70,7 +70,7 @@ Algoritma dosyalarında `sorted()`, `.sort()`, `bisect`, `numpy`, `pandas.rollin
 
 ![Benzerlik ısı haritası](results/grafikler/benzerlik_isi_haritasi.png)
 
-**En kârlı aralık örneği.** THYAO, USD bazında tüm dönem: alım 2012-01-09, satım 2024-05-07, getiri %1023,16. Üç yöntem 25 hissenin hepsinde aynı getiriyi buldu (`results/en_karli_araliklar_*.csv`, `ayni_sonuc` sütunu).
+**En kârlı aralık örneği.** THYAO, USD bazında tüm dönem: alım 2012-01-09, satım 2024-05-07, getiri %1023,16. Dört yöntem 25 hissenin hepsinde aynı getiriyi buldu (`results/en_karli_araliklar_*.csv`, `ayni_sonuc` sütunu).
 
 ![THYAO en kârlı aralık](results/grafikler/thyao_en_karli_aralik_tum_donem.png)
 
